@@ -29,13 +29,37 @@ from src.orm import ORM, FEATURE_COLS
 from src.noise_correction import NoiseCorrectedTrainer
 
 
-def instance_split(ids, ratio=0.2, seed=42):
+def instance_split(ids, labels, ratio=0.2, seed=42):
+    """Split by instance, ensuring test set has both classes."""
     rng = np.random.RandomState(seed)
-    u = np.unique(ids)
-    rng.shuffle(u)
-    n = max(1, int(len(u) * ratio))
-    test = set(u[:n])
-    return np.array([i in test for i in ids])
+
+    # Group instances by whether they have any success
+    inst_labels = {}
+    for iid, y in zip(ids, labels):
+        if iid not in inst_labels:
+            inst_labels[iid] = set()
+        inst_labels[iid].add(int(y))
+
+    # Instances with both outcomes go to test first
+    mixed = [iid for iid, ys in inst_labels.items() if len(ys) > 1]
+    only_fail = [iid for iid, ys in inst_labels.items() if ys == {0}]
+    only_success = [iid for iid, ys in inst_labels.items() if ys == {1}]
+
+    rng.shuffle(mixed)
+    rng.shuffle(only_fail)
+    rng.shuffle(only_success)
+
+    n_test = max(1, int(len(inst_labels) * ratio))
+    # Put some mixed in test, keep most in train
+    n_mixed_test = max(1, min(len(mixed) // 3, n_test))
+    test_ids = set(mixed[:n_mixed_test])
+    remaining = n_test - len(test_ids)
+    if remaining > 0:
+        pool = only_fail + only_success
+        rng.shuffle(pool)
+        test_ids.update(pool[:remaining])
+
+    return np.array([i in test_ids for i in ids])
 
 
 def evaluate_orm(orm, df_test, name=""):
@@ -103,7 +127,7 @@ def main():
     df = orm.build_dataset(trajs)
     print(f"  Dataset: {len(df)} rows, {df['final_success'].mean():.3f} success rate")
 
-    test_mask = instance_split(df["instance_id"].values, 0.2, seed=42)
+    test_mask = instance_split(df["instance_id"].values, df["final_success"].values, 0.2, seed=42)
     df_train = df[~test_mask]
     df_test = df[test_mask]
 
@@ -119,7 +143,7 @@ def main():
 
     # ═══ Step 3: Noise correction ═══
     print(f"\n{'='*60}")
-    print("Step 3: Noise correction (CORES²-inspired)")
+    print("Step 3: Noise correction (CORES2-inspired)")
     print("=" * 60)
 
     orm_scores_all = orm.predict(df)

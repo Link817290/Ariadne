@@ -150,16 +150,23 @@ class ORM:
 
         # Platt scaling for calibration (fixes H3)
         raw_scores = self.model.predict(X).reshape(-1, 1)
-        self.calibrator = LogisticRegression(C=1.0, max_iter=1000)
-        self.calibrator.fit(raw_scores, y)
+        # Round soft labels to binary for calibrator fitting
+        y_binary = (y >= 0.5).astype(int)
+        if len(np.unique(y_binary)) >= 2:
+            self.calibrator = LogisticRegression(C=1.0, max_iter=1000)
+            self.calibrator.fit(raw_scores, y_binary)
+        else:
+            self.calibrator = None
 
         self._feature_cols = available
 
     def predict(self, df: pd.DataFrame) -> np.ndarray:
         """Predict calibrated P(success) for each trajectory."""
         X = df[self._feature_cols].values.astype(np.float32)
-        raw = self.model.predict(X).reshape(-1, 1)
-        return self.calibrator.predict_proba(raw)[:, 1]
+        raw = self.model.predict(X)
+        if self.calibrator:
+            return self.calibrator.predict_proba(raw.reshape(-1, 1))[:, 1]
+        return raw
 
     def feature_importance(self) -> list[tuple[str, float]]:
         fi = zip(self._feature_cols, self.model.feature_importance(importance_type="gain"))
