@@ -1,0 +1,26 @@
+{
+  "M1: Snapshot only": {
+    "auc": 0.772921731025496,
+    "instance_ranking": 0.8809523809523809,
+    "trajectory_pairwise": 0.5,
+    "n_features": 18
+  },
+  "M2: Snapshot + Sequence n-grams": {
+    "auc": 0.7949411719983202,
+    "instance_ranking": 0.8809523809523809,
+    "trajectory_pairwise": 0.625,
+    "n_features": 84
+  },
+  "M3: Snapshot + Decay (EMA)": {
+    "auc": 0.7769016475093582,
+    "instance_ranking": 0.9047619047619048,
+    "trajectory_pairwise": 0.5,
+    "n_features": 21
+  },
+  "M_full: Snapshot + Sequence + Decay": {
+    "auc": 0.7949069263527769,
+    "instance_ranking": 0.8809523809523809,
+    "trajectory_pairwise": 0.625,
+    "n_features": 87
+  }
+}

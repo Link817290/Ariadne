@@ -6,6 +6,8 @@ __pycache__/
 dist/
 build/
 worktrees/
-results/
-data/trajectories/
-*.csv.bak
+
+# Large data files (regenerate with scripts)
+data/swebench/transitions.jsonl
+data/swebench/semantic/
+*.npy
