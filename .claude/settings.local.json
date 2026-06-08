@@ -17,7 +17,18 @@
       "WebFetch(domain:arxiv.org)",
       "WebFetch(domain:github.com)",
       "Bash(rm -f tasks/real/data_001/cleaned.csv tasks/real/data_002/report.json tasks/real/data_003/output.json tasks/real/file_ops_002/duplicates.json)",
-      "Bash(rm -rf tasks/real/file_ops_001/organized tasks/real/file_ops_001/manifest.json)"
+      "Bash(rm -rf tasks/real/file_ops_001/organized tasks/real/file_ops_001/manifest.json)",
+      "Bash(python validate.py)",
+      "Bash(python -c \"import validate; validate.validate\\(\\)\")",
+      "Bash(python -u validate.py)",
+      "Bash(echo \"EXIT: $?\")",
+      "Bash(python -c ':*)",
+      "Bash(rm -rf data/ results/ worktrees/ tasks/)",
+      "Bash(rm -rf scripts/__pycache__ src/__pycache__ src/models/__pycache__ src/agent_loop/__pycache__)",
+      "Bash(rm -f scripts/generate_trajectories.py scripts/eval_online_ab.py scripts/real_recorder.py scripts/annotate_rewards.py scripts/run_isolated.py scripts/build_dataset.py)",
+      "Bash(rm -f src/recorder.py src/validators.py src/agent_loop/action_selector.py)",
+      "Bash(rm -rf src/agent_loop)",
+      "Bash(rm -f src/datasets.py src/state_encoder.py)"
     ]
   }
 }

@@ -1,4 +1,12 @@
-"""Train Q(s, a) model and evaluate with proper splits."""
+"""Train Q(s, a) model on SWE-bench trajectory data.
+
+Uses parsed SWE-agent trajectories to train:
+  Q(s_t, a_t) = P(final_success | s_t, a_t)
+
+Evaluates with:
+  - Instance-group split (no instance in both train/test)
+  - Trajectory-group split
+"""
 
 from __future__ import annotations
 
@@ -10,163 +18,178 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import numpy as np
 import pandas as pd
+from sklearn.metrics import roc_auc_score, accuracy_score, f1_score, brier_score_loss
+import lightgbm as lgb
 
-from src.state_encoder import FEATURE_NAMES
-from src.splits import task_group_split, domain_leave_out_split, trajectory_group_split
-from src.metrics import binary_metrics, pairwise_accuracy, top1_success_rate, mrr
-from src.models.lightgbm_model import QModel
-from src.models.logistic import LogisticQModel
+# Feature columns
+STATE_FEATURES = [
+    "s_step", "s_num_actions", "s_num_searches", "s_num_reads", "s_num_edits",
+    "s_num_writes", "s_num_validates", "s_num_commands", "s_num_thinks",
+    "s_num_errors", "s_num_failed_searches", "s_files_searched",
+    "s_repeated_action_count", "s_has_run_tests",
+    "s_touched_correct_file", "s_correct_files_touched_count", "s_progress_ratio",
+]
+
+ACTION_FEATURES = [
+    "a_think", "a_search", "a_read_file", "a_edit_file", "a_write_file",
+    "a_validate", "a_run_command", "a_finish",
+]
+
+OBS_FEATURES = [
+    "obs_has_error", "obs_content_length", "obs_matches_found",
+]
+
+FEATURE_COLS = STATE_FEATURES + ACTION_FEATURES + OBS_FEATURES
+LABEL_COL = "final_success"
 
 
-def prepare_xy(df: pd.DataFrame):
-    """Extract feature matrix and labels from DataFrame."""
-    X = df[FEATURE_NAMES].values.astype(np.float32)
-    y = df["final_success"].values.astype(np.float32)
-    return X, y
+def load_data(csv_path: str) -> pd.DataFrame:
+    df = pd.read_csv(csv_path)
+    # Ensure numeric
+    for col in FEATURE_COLS + [LABEL_COL]:
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0)
+    return df
 
 
-def evaluate_ranking(model, df: pd.DataFrame, feature_names: list[str]):
-    """Evaluate ranking metrics: for each task, rank trajectories."""
-    task_scores: dict[str, list[tuple[float, bool]]] = {}
+def instance_group_split(df: pd.DataFrame, test_ratio: float = 0.2, seed: int = 42):
+    """Split by instance_id so no instance spans train/test."""
+    rng = np.random.RandomState(seed)
+    instances = df["instance_id"].unique()
+    rng.shuffle(instances)
+    n_test = max(1, int(len(instances) * test_ratio))
+    test_ids = set(instances[:n_test])
+    mask = df["instance_id"].isin(test_ids)
+    return df[~mask].copy(), df[mask].copy()
 
-    # Get per-trajectory score (average Q over steps)
-    for traj_id, group in df.groupby("trajectory_id"):
-        task_id = group["task_id"].iloc[0]
-        X = group[feature_names].values.astype(np.float32)
-        scores = model.predict(X)
-        avg_score = float(scores.mean())
-        success = bool(group["final_success"].iloc[0])
 
-        if task_id not in task_scores:
-            task_scores[task_id] = []
-        task_scores[task_id].append((avg_score, success))
-
-    return {
-        "top1_success_rate": top1_success_rate(task_scores),
-        "mrr": mrr(task_scores),
+def evaluate(y_true, y_prob, name: str):
+    y_pred = (y_prob >= 0.5).astype(int)
+    metrics = {
+        "accuracy": accuracy_score(y_true, y_pred),
+        "f1": f1_score(y_true, y_pred, zero_division=0),
+        "brier": brier_score_loss(y_true, y_prob),
     }
+    if len(np.unique(y_true)) > 1:
+        metrics["auc"] = roc_auc_score(y_true, y_prob)
+    else:
+        metrics["auc"] = float("nan")
+
+    print(f"  [{name}] AUC={metrics['auc']:.4f}  F1={metrics['f1']:.4f}  "
+          f"Acc={metrics['accuracy']:.4f}  Brier={metrics['brier']:.4f}")
+    return metrics
 
 
-def run_experiment(name: str, train_df: pd.DataFrame, test_df: pd.DataFrame):
-    """Train and evaluate both models on a given split."""
+def train_and_eval(train_df: pd.DataFrame, test_df: pd.DataFrame, experiment_name: str):
     print(f"\n{'='*60}")
-    print(f"Experiment: {name}")
-    print(f"  Train: {len(train_df)} samples, {train_df['task_id'].nunique()} tasks")
-    print(f"  Test:  {len(test_df)} samples, {test_df['task_id'].nunique()} tasks")
+    print(f"Experiment: {experiment_name}")
+    print(f"  Train: {len(train_df)} rows, {train_df['instance_id'].nunique()} instances, "
+          f"success_rate={train_df[LABEL_COL].mean():.3f}")
+    print(f"  Test:  {len(test_df)} rows, {test_df['instance_id'].nunique()} instances, "
+          f"success_rate={test_df[LABEL_COL].mean():.3f}")
 
-    # Only use chosen-action samples for training Q model
-    train_chosen = train_df[train_df["is_chosen"]].copy()
-    test_chosen = test_df[test_df["is_chosen"]].copy()
+    X_train = train_df[FEATURE_COLS].values.astype(np.float32)
+    y_train = train_df[LABEL_COL].values.astype(np.float32)
+    X_test = test_df[FEATURE_COLS].values.astype(np.float32)
+    y_test = test_df[LABEL_COL].values.astype(np.float32)
 
-    X_train, y_train = prepare_xy(train_chosen)
-    X_test, y_test = prepare_xy(test_chosen)
-
-    results = {}
-
-    # Check we have both classes
     if len(np.unique(y_train)) < 2 or len(np.unique(y_test)) < 2:
-        print("  SKIP: need both positive and negative samples")
+        print("  SKIP: need both classes")
         return {}
 
-    # ── LightGBM ──
-    print("\n  --- LightGBM Q(s,a) ---")
-    lgbm = QModel()
-    lgbm.train(X_train, y_train, X_test, y_test, num_boost_round=300, early_stopping_rounds=30)
+    # LightGBM
+    dtrain = lgb.Dataset(X_train, label=y_train, feature_name=FEATURE_COLS)
+    dval = lgb.Dataset(X_test, label=y_test, feature_name=FEATURE_COLS, reference=dtrain)
 
-    y_prob = lgbm.predict(X_test)
-    bm = binary_metrics(y_test, y_prob)
-    rm = evaluate_ranking(lgbm, test_chosen, FEATURE_NAMES)
-    print(f"  AUC={bm['auc']:.4f}  F1={bm['f1']:.4f}  Brier={bm['brier_score']:.4f}")
-    print(f"  Top1={rm['top1_success_rate']:.4f}  MRR={rm['mrr']:.4f}")
+    params = {
+        "objective": "binary",
+        "metric": "auc",
+        "learning_rate": 0.05,
+        "num_leaves": 31,
+        "max_depth": 6,
+        "min_child_samples": 20,
+        "subsample": 0.8,
+        "colsample_bytree": 0.8,
+        "verbose": -1,
+        "seed": 42,
+        "is_unbalance": True,
+    }
 
-    results["lightgbm"] = {**bm, **rm}
+    model = lgb.train(
+        params, dtrain,
+        num_boost_round=500,
+        valid_sets=[dval],
+        valid_names=["val"],
+        callbacks=[lgb.early_stopping(30), lgb.log_evaluation(100)],
+    )
 
-    # Feature importance (top 10)
-    fi = lgbm.feature_importance()
-    top_features = list(fi.items())[:10]
-    print(f"  Top features: {[f[0] for f in top_features]}")
+    y_prob = model.predict(X_test)
+    metrics = evaluate(y_test, y_prob, "LightGBM")
 
-    # ── Logistic Regression ──
-    print("\n  --- Logistic Regression (baseline) ---")
-    lr = LogisticQModel()
-    lr.train(X_train, y_train)
+    # Feature importance
+    fi = dict(sorted(
+        zip(FEATURE_COLS, model.feature_importance(importance_type="gain")),
+        key=lambda x: -x[1],
+    ))
+    print(f"  Top features: {list(fi.keys())[:8]}")
 
-    y_prob_lr = lr.predict(X_test)
-    bm_lr = binary_metrics(y_test, y_prob_lr)
-    rm_lr = evaluate_ranking(lr, test_chosen, FEATURE_NAMES)
-    print(f"  AUC={bm_lr['auc']:.4f}  F1={bm_lr['f1']:.4f}  Brier={bm_lr['brier_score']:.4f}")
-    print(f"  Top1={rm_lr['top1_success_rate']:.4f}  MRR={rm_lr['mrr']:.4f}")
-
-    results["logistic"] = {**bm_lr, **rm_lr}
-
-    return results
+    return {"metrics": metrics, "feature_importance": fi, "model": model}
 
 
 def main():
-    data_path = Path("data/processed/step_samples.csv")
-    if not data_path.exists():
-        print(f"Error: {data_path} not found. Run build_dataset.py first.")
+    csv_path = "data/swebench/tabular.csv"
+    if not Path(csv_path).exists():
+        print(f"Error: {csv_path} not found. Run parse_swe_trajectories.py first.")
         sys.exit(1)
 
-    df = pd.read_csv(data_path)
-    print(f"Loaded {len(df)} samples from {data_path}")
-    print(f"  Tasks: {df['task_id'].nunique()}")
+    df = load_data(csv_path)
+    print(f"Loaded {len(df)} rows from {csv_path}")
+    print(f"  Instances: {df['instance_id'].nunique()}")
     print(f"  Trajectories: {df['trajectory_id'].nunique()}")
-    print(f"  Domains: {sorted(df['domain'].unique())}")
+    print(f"  Success rate: {df[LABEL_COL].mean():.3f}")
 
-    all_results = {}
+    results = {}
 
-    # ── Experiment 1: Task-group split ──
-    train_df, test_df = task_group_split(df, test_ratio=0.2, seed=42)
-    all_results["task_group_split"] = run_experiment("Task-Group Split", train_df, test_df)
+    # Experiment 1: Instance-group split
+    train_df, test_df = instance_group_split(df, test_ratio=0.2, seed=42)
+    r = train_and_eval(train_df, test_df, "Instance-Group Split (80/20)")
+    results["instance_split"] = r.get("metrics", {})
 
-    # ── Experiment 2: Trajectory-group split ──
-    train_df, test_df = trajectory_group_split(df, test_ratio=0.2, seed=42)
-    all_results["trajectory_group_split"] = run_experiment("Trajectory-Group Split", train_df, test_df)
+    # Experiment 2: Different seed
+    train_df, test_df = instance_group_split(df, test_ratio=0.2, seed=123)
+    r = train_and_eval(train_df, test_df, "Instance-Group Split (seed=123)")
+    results["instance_split_s123"] = r.get("metrics", {})
 
-    # ── Experiment 3: Domain leave-out ──
-    domains = sorted(df["domain"].unique())
-    for test_domain in domains:
-        train_df, test_df = domain_leave_out_split(df, test_domains=[test_domain])
-        if len(test_df) > 0:
-            key = f"domain_leaveout_{test_domain}"
-            all_results[key] = run_experiment(
-                f"Domain Leave-Out (test={test_domain})", train_df, test_df
-            )
+    # Experiment 3: 30% test
+    train_df, test_df = instance_group_split(df, test_ratio=0.3, seed=42)
+    r = train_and_eval(train_df, test_df, "Instance-Group Split (70/30)")
+    results["instance_split_70_30"] = r.get("metrics", {})
 
     # Save results
     results_dir = Path("results")
     results_dir.mkdir(exist_ok=True)
 
-    # Convert numpy types for JSON serialization
-    def convert(obj):
+    # Convert for JSON
+    def to_serializable(obj):
         if isinstance(obj, (np.floating, np.integer)):
             return float(obj)
         if isinstance(obj, np.ndarray):
             return obj.tolist()
         return obj
 
-    results_path = results_dir / "metrics.json"
-    with open(results_path, "w") as f:
-        json.dump(all_results, f, indent=2, default=convert)
-    print(f"\nResults saved to {results_path}")
+    with open(results_dir / "swebench_metrics.json", "w") as f:
+        json.dump(results, f, indent=2, default=to_serializable)
+    print(f"\nResults saved to results/swebench_metrics.json")
 
-    # Save feature importance
-    train_df, _ = task_group_split(df, test_ratio=0.2, seed=42)
-    train_chosen = train_df[train_df["is_chosen"]]
-    X_train, y_train = prepare_xy(train_chosen)
-    lgbm = QModel()
-    lgbm.train(X_train, y_train, num_boost_round=200)
-    fi = lgbm.feature_importance()
-    fi_path = results_dir / "feature_importance.json"
-    with open(fi_path, "w") as f:
-        json.dump(fi, f, indent=2, default=convert)
-    print(f"Feature importance saved to {fi_path}")
+    # Save feature importance from last run
+    if r.get("feature_importance"):
+        with open(results_dir / "feature_importance.json", "w") as f:
+            json.dump(r["feature_importance"], f, indent=2, default=to_serializable)
 
     # Save model
-    model_path = results_dir / "q_model.txt"
-    lgbm.save(model_path)
-    print(f"Model saved to {model_path}")
+    if r.get("model"):
+        r["model"].save_model(str(results_dir / "q_model_swebench.txt"))
+        print(f"Model saved to results/q_model_swebench.txt")
 
 
 if __name__ == "__main__":

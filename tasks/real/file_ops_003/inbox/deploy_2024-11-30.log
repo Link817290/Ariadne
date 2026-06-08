@@ -1,8 +1,0 @@
-[deploy] Starting deployment of v3.1.0
-[deploy] Building Docker image...
-[deploy] Image built: app:v3.1.0 (245MB)
-[deploy] Pushing to registry...
-[deploy] Rolling update started: 0/4 pods updated
-[deploy] Rolling update: 2/4 pods updated
-[deploy] Rolling update: 4/4 pods updated
-[deploy] Deployment complete. All health checks passing.

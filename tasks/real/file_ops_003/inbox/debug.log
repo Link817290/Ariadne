@@ -1,6 +1,0 @@
-[DEBUG] Module loader initialized
-[DEBUG] Loading plugin: csv_processor v1.2
-[DEBUG] Loading plugin: json_validator v2.0
-[DEBUG] Loading plugin: report_generator v1.5
-[DEBUG] All plugins loaded successfully
-[DEBUG] Starting main event loop

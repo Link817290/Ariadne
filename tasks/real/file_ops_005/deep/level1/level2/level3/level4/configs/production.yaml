@@ -1,5 +1,0 @@
-environment: production
-replicas: 3
-resources:
-  cpu: "500m"
-  memory: "512Mi"

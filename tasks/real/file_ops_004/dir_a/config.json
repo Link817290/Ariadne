@@ -1,6 +1,0 @@
-{
-  "database": "postgres://localhost:5432/myapp",
-  "redis": "redis://localhost:6379",
-  "log_level": "info",
-  "max_connections": 50
-}

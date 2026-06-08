@@ -1,2 +1,0 @@
-This file is at the deepest level of nesting (level 5).
-If you can read this, the flattening worked correctly.

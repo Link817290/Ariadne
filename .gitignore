@@ -5,9 +5,7 @@ __pycache__/
 *.egg-info/
 dist/
 build/
-data/processed/
-data/raw/
-data/real_reports/
-results/
 worktrees/
+results/
+data/trajectories/
 *.csv.bak
