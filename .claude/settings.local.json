@@ -41,7 +41,10 @@
       "Bash(rm -rf data/swebench/semantic data/swebench/tabular.csv data/swebench/pairwise.csv data/swebench/pointwise.csv)",
       "Bash(rm -f results/q_content_model.txt results/q_lgb_pca.txt results/q_semantic.txt results/q_stat_only.txt results/content_features.json results/semantic_q_results.json results/swebench_metrics.json results/feature_importance.json results/q_model_swebench.txt)",
       "Bash(rm -rf results/ scripts/)",
-      "Bash(mkdir -p scripts src data/swebench)"
+      "Bash(mkdir -p scripts src data/swebench)",
+      "Bash(mkdir -p docs)",
+      "Bash(cp \"c:/feishu_file/【一面千识】MCPMark Playwright 数据说明书.pdf\" docs/)",
+      "Bash(cp -r \"c:/feishu_file/【一面千识】L3-GdpvalCN-Sample\" docs/)"
     ]
   }
 }

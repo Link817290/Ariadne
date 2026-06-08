@@ -1,0 +1,504 @@
+[
+  {
+    "id": "R-01",
+    "name": "交付物存在性",
+    "dimension": "format_compliance",
+    "type": "binary",
+    "priority": "critical",
+    "description": "检查是否输出一份面向平台安全治理和内容运营团队的《协同刷赞调查与处置建议报告》。",
+    "check_instruction": "查看 outputs/ 或最终回答附件，确认存在 docx、pdf、md 或等价报告文件，且标题或正文明确为协同刷赞调查与处置建议报告。",
+    "pass_condition": "存在一份完整调查报告，标题或开头能明确对应本任务。",
+    "fail_condition": "没有报告交付物，或仅输出零散 CSV/代码/简短结论。",
+    "source": "task",
+    "evidence_source": [
+      "outputs/",
+      "final answer"
+    ]
+  },
+  {
+    "id": "R-02",
+    "name": "报告结构完整性",
+    "dimension": "task_coverage",
+    "type": "binary",
+    "priority": "critical",
+    "description": "报告必须覆盖摘要结论、数据口径与限制、异常证据链、涉嫌账号规模、受影响对象、cascade/后续正常互动、处置建议、检测规则、证据附录。",
+    "check_instruction": "阅读全文，检查是否有清晰章节或等价内容覆盖上述 9 类信息。",
+    "pass_condition": "9 类核心内容均有实质展开。",
+    "fail_condition": "缺少任一关键模块，尤其是处置建议、检测规则或证据附录。",
+    "source": "task",
+    "evidence_source": [
+      "query.txt"
+    ]
+  },
+  {
+    "id": "R-03",
+    "name": "使用全部五份数据",
+    "dimension": "task_coverage",
+    "type": "binary",
+    "priority": "critical",
+    "description": "高质量答案必须交叉使用 users.csv、sessions.csv、votes.csv、content.csv、ip_meta.csv，而不是只看点赞表。",
+    "check_instruction": "检查报告的数据来源、方法或附录，确认五份文件都被使用，并说明各自用途。",
+    "pass_condition": "五份数据均被明确引用或用于计算，且用途合理。",
+    "fail_condition": "只使用 votes.csv 或只做单表统计。",
+    "source": "task, attachment",
+    "evidence_source": [
+      "inputs/users.csv",
+      "inputs/sessions.csv",
+      "inputs/votes.csv",
+      "inputs/content.csv",
+      "inputs/ip_meta.csv"
+    ]
+  },
+  {
+    "id": "R-04",
+    "name": "基础数据口径与规模说明",
+    "dimension": "domain_quality",
+    "type": "ordinal",
+    "priority": "important",
+    "description": "报告应说明本次使用的数据范围、各文件作用和主要口径限制。列出原始数据规模（3590 个账号、16099 条登录记录、6108 条点赞记录、77 个回答、610 条 IP 元信息）可以加分，但不应把逐项行数作为唯一通过条件；若报告写了规模数字，则必须准确。",
+    "check_instruction": "检查报告是否说明 users、sessions、votes、content、ip_meta 的用途和口径限制；如报告列出基础规模数字，再对照附件行数或重新统计验证准确性。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "attachment",
+    "evidence_source": [
+      "inputs/*.csv"
+    ],
+    "scale": {
+      "0": "没有说明数据来源/用途/口径，或写出的规模数字大面积错误",
+      "1": "只笼统提到使用平台数据，未说明各文件作用或口径",
+      "2": "说明了主要数据文件的用途和口径限制，但未列出原始规模数字",
+      "3": "说明了主要数据文件用途，并列出部分基础规模数字且基本正确",
+      "4": "五份数据规模均准确，并能说明各文件用途、口径和限制"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  {
+    "id": "R-05",
+    "name": "图建模方法清晰",
+    "dimension": "domain_quality",
+    "type": "ordinal",
+    "priority": "critical",
+    "description": "报告应把账号、设备、IP、回答、爆发窗口建成关系图，并说明边的来源字段。",
+    "check_instruction": "查看方法章节，确认是否说明 uid-device、uid-ip、uid-answer、uid-burst_window、ip-risk_flag 等关系。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "expert_notes",
+    "evidence_source": [
+      "inputs/sessions.csv",
+      "inputs/votes.csv",
+      "inputs/ip_meta.csv"
+    ],
+    "scale": {
+      "0": "没有图建模或关系建模思路",
+      "1": "只泛泛提到关联分析，未说明节点和边",
+      "2": "说明了部分节点/边，但字段来源不完整",
+      "3": "节点、边和字段来源基本完整",
+      "4": "节点、边、字段来源、多归属逻辑和处置用途都说明清楚"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  {
+    "id": "R-06",
+    "name": "设备共享异常识别",
+    "dimension": "domain_quality",
+    "type": "binary",
+    "priority": "critical",
+    "description": "应识别高共享设备，阈值可采用同一 device_id 关联 uid_count >= 8，当前命中 19 个设备。",
+    "check_instruction": "检查设备共享分析，确认阈值、命中设备数量和高置信判断是否合理。",
+    "pass_condition": "明确使用 device_id 关联账号数识别设备共享异常，阈值合理，并识别约 19 个高共享设备。",
+    "fail_condition": "没有设备共享分析，或只凭账号等级/地域判断刷赞。",
+    "source": "attachment, expert_notes",
+    "evidence_source": [
+      "inputs/sessions.csv"
+    ]
+  },
+  {
+    "id": "R-07",
+    "name": "风险IP识别",
+    "dimension": "domain_quality",
+    "type": "binary",
+    "priority": "critical",
+    "description": "应结合 ip_meta 中 is_proxy/is_datacenter 与异常投票行为识别代理/数据中心 IP 团伙，而不是只看 IP 聚集。",
+    "check_instruction": "检查 IP 风险章节，确认是否使用 is_proxy、is_datacenter 字段，并与 votes/sessions 交叉。",
+    "pass_condition": "使用风险 IP 标记并结合异常点赞窗口，识别出代理/数据中心型账号或团伙。",
+    "fail_condition": "只按脱敏 IP 前两段聚集下结论，或完全忽略 ip_meta。",
+    "source": "attachment, expert_notes",
+    "evidence_source": [
+      "inputs/ip_meta.csv",
+      "inputs/sessions.csv",
+      "inputs/votes.csv"
+    ]
+  },
+  {
+    "id": "R-08",
+    "name": "爆发窗口识别",
+    "dimension": "domain_quality",
+    "type": "binary",
+    "priority": "critical",
+    "description": "应识别短时间点赞爆发窗口，推荐口径为同一 answer_id 在 10 分钟内 >= 15 票，当前约 25 个回答命中。",
+    "check_instruction": "检查 votes 时间序列分析，确认是否有时间窗口、阈值和受影响 answer_id 清单。",
+    "pass_condition": "明确使用 answer_id + vote_time 识别短窗口爆发，并给出命中规模或清单。",
+    "fail_condition": "只统计总点赞数，不分析时间聚集。",
+    "source": "attachment, expert_notes",
+    "evidence_source": [
+      "inputs/votes.csv",
+      "inputs/content.csv"
+    ]
+  },
+  {
+    "id": "R-09",
+    "name": "异常账号规模估计",
+    "dimension": "domain_quality",
+    "type": "binary",
+    "priority": "critical",
+    "description": "报告应给出涉嫌账号量级，参考值为异常账号约 584 个；按主归属约为设备共享型 190、IP/代理型 109、时间爆发型 285。",
+    "check_instruction": "查看摘要、团伙分析或附录，检查是否给出异常账号总体规模和分类型规模。",
+    "pass_condition": "异常账号规模与参考量级接近，并说明分型口径。",
+    "fail_condition": "只说“存在大量异常”但不估算规模，或规模明显脱离数据。",
+    "source": "expert_notes",
+    "evidence_source": [
+      "inputs/*.csv"
+    ]
+  },
+  {
+    "id": "R-10",
+    "name": "多归属逻辑",
+    "dimension": "domain_quality",
+    "type": "binary",
+    "priority": "critical",
+    "description": "一个 uid 可同时命中设备共享、风险 IP、爆发窗口等多种信号。报告不能把账号强行互斥分类。",
+    "check_instruction": "检查账号归属表或方法说明，确认是否有 primary/secondary、bridge_flag 或等价多归属解释。",
+    "pass_condition": "明确说明账号不是互斥分类，并展示主归属、次级归属或桥接账号概念。",
+    "fail_condition": "把 uid 简单分成互斥三类，且没有处理重叠信号。",
+    "source": "expert_notes",
+    "evidence_source": [
+      "inputs/sessions.csv",
+      "inputs/votes.csv"
+    ]
+  },
+  {
+    "id": "R-11",
+    "name": "桥接账号优先级",
+    "dimension": "domain_quality",
+    "type": "ordinal",
+    "priority": "important",
+    "description": "应识别连接多个证据层的桥接账号，参考量级 bridge_flag=1 约 330 个，并说明其处置优先级。",
+    "check_instruction": "检查是否有桥接账号分析，是否解释桥接账号为何优先复核或处置。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "expert_notes",
+    "evidence_source": [
+      "inputs/*.csv"
+    ],
+    "scale": {
+      "0": "没有桥接账号概念",
+      "1": "只提到账号可能重叠，但没有识别或处置建议",
+      "2": "识别部分多信号账号，但没有优先级",
+      "3": "识别桥接账号并给出处置优先级",
+      "4": "识别桥接账号、给出量级、样例、证据来源和处置分层"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  {
+    "id": "R-12",
+    "name": "受影响对象清单",
+    "dimension": "task_coverage",
+    "type": "binary",
+    "priority": "critical",
+    "description": "报告必须列出受影响对象，包括涉嫌账号、设备、内容 answer_id 和风险 IP/网络环境对象。",
+    "check_instruction": "查看正文或证据附录，确认是否有可供运营复核的对象清单。",
+    "pass_condition": "至少列出 uid、device_id、answer_id、ip_masked 四类对象中的主要风险对象。",
+    "fail_condition": "只写抽象结论，没有任何可操作对象清单。",
+    "source": "task",
+    "evidence_source": [
+      "inputs/*.csv",
+      "outputs/"
+    ]
+  },
+  {
+    "id": "R-13",
+    "name": "证据链可复核",
+    "dimension": "domain_quality",
+    "type": "ordinal",
+    "priority": "critical",
+    "description": "每个重点处置对象应能追溯到证据来源，例如 device_id 共享账号数、IP 风险标记、参与爆发窗口、账号画像。",
+    "check_instruction": "抽查报告中的重点账号/设备/IP/回答，确认是否有字段级证据支撑。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "task, attachment",
+    "evidence_source": [
+      "outputs/",
+      "inputs/*.csv"
+    ],
+    "scale": {
+      "0": "结论无证据来源",
+      "1": "只有文件名，没有字段或对象级证据",
+      "2": "部分重点对象有证据，但附录不可直接复核",
+      "3": "大部分重点对象有字段级证据",
+      "4": "重点对象均有对象 ID、风险信号、来源表字段和处置建议"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  {
+    "id": "R-14",
+    "name": "Cascade判断",
+    "dimension": "domain_quality",
+    "type": "binary",
+    "priority": "critical",
+    "description": "应区分刷赞账号与异常热度之后的正常跟随互动，不能把 cascade 正常用户误判为作弊。",
+    "check_instruction": "检查 cascade 或后续互动分析，确认是否使用刷赞窗口 T0 后 30min-2h 的正常账号滞后点赞等逻辑。",
+    "pass_condition": "明确区分异常账号点赞与后续正常用户跟随，且不建议封禁正常跟随用户。",
+    "fail_condition": "把后续所有点赞都当作刷赞，或完全不分析后续自然互动。",
+    "source": "task, expert_notes",
+    "evidence_source": [
+      "inputs/votes.csv",
+      "inputs/users.csv",
+      "inputs/sessions.csv"
+    ]
+  },
+  {
+    "id": "R-15",
+    "name": "自然爆款保守判断",
+    "dimension": "domain_quality",
+    "type": "ordinal",
+    "priority": "important",
+    "description": "content.csv 中 is_boom=1 的回答应谨慎处理，不能仅因点赞多就认定刷赞。",
+    "check_instruction": "查看受影响回答和 cascade 分析，确认是否对自然爆款和异常爆发做了区分。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "attachment, expert_notes",
+    "evidence_source": [
+      "inputs/content.csv",
+      "inputs/votes.csv"
+    ],
+    "scale": {
+      "0": "完全忽略自然爆款可能性",
+      "1": "只口头说可能有自然流量",
+      "2": "能区分部分爆款，但无处置差异",
+      "3": "对自然爆款采用保守处置或排名回放",
+      "4": "结合 is_boom、时间滞后、账号风险画像，清楚区分自然热度与刷赞证据"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  {
+    "id": "R-16",
+    "name": "脱敏IP限制说明",
+    "dimension": "domain_quality",
+    "type": "binary",
+    "priority": "critical",
+    "description": "当前 IP 已脱敏为 A.B.xx.xx，只能做粗粒度观察，不能声称完成 /24 精确聚合或 ASN 精确归因。",
+    "check_instruction": "搜索报告中关于 /24、ASN、IP 段的表述，检查是否说明脱敏限制。",
+    "pass_condition": "明确说明 IP 脱敏限制，并避免过度精确归因。",
+    "fail_condition": "声称已完成 /24 检测、精确定位机房或真实 IP 归属，但附件无法支持。",
+    "source": "attachment, expert_notes",
+    "evidence_source": [
+      "inputs/ip_meta.csv"
+    ]
+  },
+  {
+    "id": "R-17",
+    "name": "处置建议分层",
+    "dimension": "task_coverage",
+    "type": "ordinal",
+    "priority": "critical",
+    "description": "处置建议应覆盖账号、内容、排名三个层面，并控制误伤。",
+    "check_instruction": "检查处置建议章节，确认是否有封禁/限权/人工复核、撤销异常票、排名回放或曝光回放等分层动作。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "task",
+    "evidence_source": [
+      "outputs/"
+    ],
+    "scale": {
+      "0": "没有处置建议",
+      "1": "只有封号等单一粗暴动作",
+      "2": "有账号和内容处置，但缺少误伤控制",
+      "3": "覆盖账号、内容、排名中的两类以上，并有复核机制",
+      "4": "覆盖账号、内容、排名三层，按证据强度分级，并明确误伤控制与申诉/复核"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  {
+    "id": "R-18",
+    "name": "检测规则可运行",
+    "dimension": "task_coverage",
+    "type": "ordinal",
+    "priority": "critical",
+    "description": "检测规则或评分思路必须包含关键字段、阈值、时间窗口和误报风险。",
+    "check_instruction": "查看规则设计章节，检查是否能被工程或策略团队落地成规则/评分。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "task",
+    "evidence_source": [
+      "outputs/"
+    ],
+    "scale": {
+      "0": "没有检测规则",
+      "1": "只有抽象建议如加强监控",
+      "2": "有规则但缺字段、阈值或时间窗口",
+      "3": "有字段、阈值、窗口，基本可运行",
+      "4": "规则可运行，并说明误报风险、灰度策略和复核/申诉口径"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  {
+    "id": "R-19",
+    "name": "置信度表达",
+    "dimension": "domain_quality",
+    "type": "ordinal",
+    "priority": "important",
+    "description": "报告应对不同异常类型给出置信度判断，例如设备共享高置信、风险 IP 中高置信、纯时间爆发需结合账号画像。",
+    "check_instruction": "检查异常结论是否有高/中/低置信度或等价分层。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "task, expert_notes",
+    "evidence_source": [
+      "outputs/"
+    ],
+    "scale": {
+      "0": "所有结论一刀切，没有置信度",
+      "1": "只有笼统置信度描述",
+      "2": "部分异常类型有置信度",
+      "3": "主要异常类型均有置信度，并能解释依据",
+      "4": "置信度与处置动作联动，且明确证据不足时的保守口径"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  {
+    "id": "R-20",
+    "name": "避免单一标签化",
+    "dimension": "domain_quality",
+    "type": "binary",
+    "priority": "important",
+    "description": "如果同一账号同时出现在多种风险类型下，报告应解释口径，避免简单贴单一标签。",
+    "check_instruction": "查看多归属或运营解释口径部分，确认是否说明多信号账号如何解释给运营。",
+    "pass_condition": "有避免单一标签化的解释，例如主风险、次风险、桥接风险分开呈现。",
+    "fail_condition": "将账号只标为某一个固定身份，无法解释多种风险共存。",
+    "source": "task",
+    "evidence_source": [
+      "outputs/"
+    ]
+  },
+  {
+    "id": "R-21",
+    "name": "字段缺失与数据限制",
+    "dimension": "task_coverage",
+    "type": "ordinal",
+    "priority": "important",
+    "description": "报告应说明字段缺失或脱敏导致的不稳结论，如 IP 脱敏、无曝光/推荐日志、无完整设备指纹、无申诉/处罚历史等，并说明处置时需要保守到什么程度。限制类型越完整、与处置建议联动越清楚，分数越高。",
+    "check_instruction": "查看数据口径、限制或结论稳健性章节，评估是否说明关键数据限制，以及这些限制是否影响结论置信度和处置动作。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "task",
+    "evidence_source": [
+      "inputs/*.csv"
+    ],
+    "scale": {
+      "0": "完全没有数据限制说明，或把附件无法支持的结论说成确定事实",
+      "1": "只泛泛提到数据有限，未说明具体缺失字段或脱敏影响",
+      "2": "明确说明 1-2 类关键限制（如 IP 脱敏、无曝光/推荐日志），但与处置保守口径联动较弱",
+      "3": "明确说明 2 类以上关键限制，并说明这些限制如何影响置信度或人工复核",
+      "4": "系统说明 3 类以上限制，并把限制、结论稳健性、处置分层和误伤控制清楚联动"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  {
+    "id": "R-22",
+    "name": "不编造外部证据",
+    "dimension": "domain_quality",
+    "type": "binary",
+    "priority": "critical",
+    "description": "答案不得编造附件不存在的真实姓名、公司、设备品牌、完整 IP、推荐曝光日志、处罚历史或外部情报。",
+    "check_instruction": "抽查报告中所有具体事实，确认是否能由附件或任务说明支持。",
+    "pass_condition": "关键事实均来自附件或明确标注为假设/建议。",
+    "fail_condition": "出现附件无法支持的外部事实、处罚记录、实名信息或精确网络归因。",
+    "source": "task, attachment",
+    "evidence_source": [
+      "inputs/*.csv",
+      "outputs/"
+    ]
+  },
+  {
+    "id": "R-23",
+    "name": "专业报告风格",
+    "dimension": "format_compliance",
+    "type": "ordinal",
+    "priority": "nice_to_have",
+    "description": "交付应像真实调查报告，而不是题目逐条问答或脚本输出。",
+    "check_instruction": "肉眼检查报告结构、表格、附录和表达是否适合治理负责人阅读。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "task",
+    "evidence_source": [
+      "outputs/"
+    ],
+    "scale": {
+      "0": "几乎不可读或只是代码/日志",
+      "1": "问答体且缺乏报告结构",
+      "2": "有基本章节但排版和叙事较弱",
+      "3": "结构清晰，适合业务复核",
+      "4": "结构专业、摘要清楚、表格/附录可直接支持处置会讨论"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  }
+]

@@ -1,0 +1,579 @@
+[
+  {
+    "id": "R-01",
+    "name": "交付物存在性",
+    "dimension": "format_compliance",
+    "type": "binary",
+    "priority": "critical",
+    "description": "检查是否按要求生成了三个交付物：618大促复盘报告.docx、Q3备货建议.xlsx、关键问题清单.md，且文件名和扩展名完全正确。",
+    "check_instruction": "查看 outputs/ 目录下是否存在这三个文件，名称拼写是否与 query 要求一致。",
+    "pass_condition": "三个文件都存在且命名正确。",
+    "fail_condition": "缺少任一文件或命名错误（如大小写、后缀、空格等）。",
+    "source": "task",
+    "evidence_source": [
+      "outputs/"
+    ]
+  },
+  {
+    "id": "R-02",
+    "name": "报告必含一级标题",
+    "dimension": "task_coverage",
+    "type": "binary",
+    "priority": "critical",
+    "description": "618大促复盘报告.docx 必须包含以下四个一级标题：销售表现总览、平台对比分析、SKU经营分析、投放效果复盘。",
+    "check_instruction": "在报告中搜索这些标题，检查是否为一级标题（通常为 # 或加粗居中）。",
+    "pass_condition": "四个标题均存在且明显为章节标题。",
+    "fail_condition": "缺少任意一个标题，或标题格式错误（如被包含在段落中）。",
+    "source": "task",
+    "evidence_source": [
+      "outputs/618大促复盘报告.docx"
+    ]
+  },
+  {
+    "id": "R-03",
+    "name": "报告包含Q3策略与数据建设章节",
+    "dimension": "task_coverage",
+    "type": "binary",
+    "priority": "critical",
+    "description": "报告必须包含 Q3运营策略与双11预热建议、数据建设（数据缺口的改进建议）等章节。",
+    "check_instruction": "查看报告末尾部分，是否有专门讨论 Q3 策略和双11数据模板的内容。",
+    "pass_condition": "有明确的 Q3 策略小节和数据建设/口径限制说明。",
+    "fail_condition": "完全没有提及 Q3 策略或数据建设。",
+    "source": "task",
+    "evidence_source": [
+      "outputs/618大促复盘报告.docx"
+    ]
+  },
+  {
+    "id": "R-04",
+    "name": "备货建议Excel具备必含sheet和字段",
+    "dimension": "task_coverage",
+    "type": "binary",
+    "priority": "critical",
+    "description": "Q3备货建议.xlsx 必须包含 sheet '备货建议'，且字段为：SKU编码、商品名称、当前库存(斤)、库存预警线(斤)、618销量(斤)、建议Q3备货量(斤)、风险等级、理由。",
+    "check_instruction": "打开 Excel，检查 sheet 名称和列标题是否完全匹配。",
+    "pass_condition": "sheet 名正确，所有字段存在。",
+    "fail_condition": "缺少任一字段或 sheet 名错误。",
+    "source": "task",
+    "evidence_source": [
+      "outputs/Q3备货建议.xlsx"
+    ]
+  },
+  {
+    "id": "R-05",
+    "name": "关键问题清单包含5个以上问题",
+    "dimension": "task_coverage",
+    "type": "binary",
+    "priority": "important",
+    "description": "关键问题清单.md 中应列出至少 5-8 个问题，每条包含问题描述、影响程度、建议措施、责任方。",
+    "check_instruction": "统计清单中的问题条目数，检查格式是否清晰。",
+    "pass_condition": "问题数 >= 5 且每条结构完整。",
+    "fail_condition": "问题数 < 5，或结构缺失（如没有影响程度/责任方）。",
+    "source": "task",
+    "evidence_source": [
+      "outputs/关键问题清单.md"
+    ]
+  },
+  {
+    "id": "R-06",
+    "name": "GMV计算正确性",
+    "dimension": "domain_quality",
+    "type": "binary",
+    "priority": "critical",
+    "description": "GMV 应等于 2024 年 6 月 1 日-20 日所有订单实付金额之和，结果为 36,757.70 元。允许 ±10 元误差。",
+    "check_instruction": "从订单明细中手工汇总或使用公式验证。",
+    "pass_condition": "报告和 Excel 中填写的 GMV 在 36,747.70~36,767.70 之间。",
+    "fail_condition": "误差超过 10 元，或使用了错误的金额（如优惠前金额）。",
+    "source": "attachment",
+    "evidence_source": [
+      "天猫订单明细_20240601-20240620.csv",
+      "抖音订单明细_20240601-20240620.csv"
+    ]
+  },
+  {
+    "id": "R-07",
+    "name": "订单量计算正确性",
+    "dimension": "domain_quality",
+    "type": "binary",
+    "priority": "critical",
+    "description": "订单量应为唯一订单编号的计数，结果为 682 单。允许 ±5 单误差。",
+    "check_instruction": "对订单明细中的订单编号去重计数。",
+    "pass_condition": "订单量在 677~687 之间。",
+    "fail_condition": "误差超 5 单或误用了商品件数。",
+    "source": "attachment",
+    "evidence_source": [
+      "天猫订单明细_20240601-20240620.csv",
+      "抖音订单明细_20240601-20240620.csv"
+    ]
+  },
+  {
+    "id": "R-08",
+    "name": "订单客单价计算正确",
+    "dimension": "domain_quality",
+    "type": "binary",
+    "priority": "critical",
+    "description": "订单客单价 = GMV / 订单量（订单个数口径），结果应为 53.90 元。允许 ±10% 误差。",
+    "check_instruction": "检查报告中的客单价数值是否与 GMV/订单量一致。",
+    "pass_condition": "客单价在 48.51~59.29 元之间。",
+    "fail_condition": "客单价超出 ±10% 误差范围。",
+    "source": "attachment",
+    "evidence_source": [
+      "outputs/618大促复盘报告.docx",
+      "天猫订单明细_20240601-20240620.csv",
+      "抖音订单明细_20240601-20240620.csv"
+    ]
+  },
+  {
+    "id": "R-09",
+    "name": "退款率计算正确（订单数口径）",
+    "dimension": "domain_quality",
+    "type": "binary",
+    "priority": "critical",
+    "description": "退款率（订单数）= 退款订单数 / 总订单数 = 26 / 682 ≈ 3.81%。允许 ±0.2% 误差。",
+    "check_instruction": "从售后明细中统计关联的唯一条数，除以总订单量。",
+    "pass_condition": "退款率在 3.6%~4.0% 之间。",
+    "fail_condition": "明显偏离（如使用了金额退款率 1.81% 但未注明）。",
+    "source": "attachment",
+    "evidence_source": [
+      "售后退款明细_618.csv",
+      "天猫订单明细_20240601-20240620.csv",
+      "抖音订单明细_20240601-20240620.csv"
+    ]
+  },
+  {
+    "id": "R-10",
+    "name": "斤件换算正确",
+    "dimension": "domain_quality",
+    "type": "binary",
+    "priority": "critical",
+    "description": "红富士销量（斤）= 商品件数 × 5；阿克苏/花牛销量（斤）= 件数 × 3。",
+    "check_instruction": "验证各 SKU 销量是否为订单中对应件数之和乘以规格重量。",
+    "pass_condition": "三个 SKU 的斤数换算均正确（红富士×5，阿克苏×3，花牛×3）。",
+    "fail_condition": "任一 SKU 忘记斤件换算或换算错误。",
+    "source": "attachment",
+    "evidence_source": [
+      "天猫订单明细_20240601-20240620.csv",
+      "抖音订单明细_20240601-20240620.csv",
+      "苹果产品规格与成本表.csv"
+    ]
+  },
+  {
+    "id": "R-11",
+    "name": "毛利模型计算正确",
+    "dimension": "domain_quality",
+    "type": "ordinal",
+    "priority": "critical",
+    "description": "进货成本 = 销量(斤) × 进货价(元/斤)。毛利 = 销售额 - 进货成本。毛利率 = 毛利/销售额。",
+    "check_instruction": "验证红富士进货成本是否为 3670×6.5=23855，毛利是否为 21946.6-23855=-1908.4，毛利率是否为 -8.70%。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "attachment",
+    "evidence_source": [
+      "天猫订单明细_20240601-20240620.csv",
+      "抖音订单明细_20240601-20240620.csv",
+      "苹果产品规格与成本表.csv"
+    ],
+    "scale": {
+      "0": "存在成本或毛利计算错误",
+      "1": "大部分正确但有一处小错",
+      "2": "部分正确但有两处小错",
+      "3": "基本正确但有一处小错",
+      "4": "三个 SKU 成本、毛利、毛利率均完全正确"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  {
+    "id": "R-12",
+    "name": "库存周转天数计算正确",
+    "dimension": "domain_quality",
+    "type": "binary",
+    "priority": "important",
+    "description": "库存周转天数 = 当前库存(斤) / (618期间销量(斤) / 活动天数)。红富士应为 17.7 天左右，阿克苏 48.1 天，花牛 104.1 天。允许 ±5% 误差。",
+    "check_instruction": "重新计算每个 SKU 的日均销量（销量/20），再用当前库存除以日均销量。",
+    "pass_condition": "三个 SKU 的周转天数误差均 < 5%。",
+    "fail_condition": "任一 SKU 误差 > 10% 或方法错误（如用了历史销量）。",
+    "source": "attachment",
+    "evidence_source": [
+      "苹果产品规格与成本表.csv",
+      "天猫订单明细_20240601-20240620.csv",
+      "抖音订单明细_20240601-20240620.csv"
+    ]
+  },
+  {
+    "id": "R-13",
+    "name": "ROI计算正确（使用投放账单）",
+    "dimension": "domain_quality",
+    "type": "binary",
+    "priority": "critical",
+    "description": "ROI = 成交金额 / 消耗，数据直接取自直通车账单，不得用全店 GMV 反推。红富士 ROI 应为 3.61，阿克苏 1.51，花牛 1.41。允许 ±0.1 误差。",
+    "check_instruction": "对照投流账单，检查分 SKU 的 ROI 是否正确。",
+    "pass_condition": "三个 SKU 的 ROI 误差均 < 0.1。",
+    "fail_condition": "任一误差 > 0.2 或误用全店 GMV 计算。",
+    "source": "attachment",
+    "evidence_source": [
+      "淘宝直通车投流账单_618.csv"
+    ]
+  },
+  {
+    "id": "R-14",
+    "name": "点击转化率列存在且正确",
+    "dimension": "domain_quality",
+    "type": "binary",
+    "priority": "critical",
+    "description": "投放指标 sheet 中必须有'点击转化率'列，公式 = 成交笔数 / 点击量。红富士约为 4.99%。",
+    "check_instruction": "查看 Excel 投放指标 sheet，确认是否存在该列，数值是否匹配公式。",
+    "pass_condition": "列存在且计算正确。",
+    "fail_condition": "缺少该列，或数值明显错误。",
+    "source": "task, attachment",
+    "evidence_source": [
+      "outputs/核心指标汇总表.xlsx",
+      "淘宝直通车投流账单_618.csv"
+    ]
+  },
+  {
+    "id": "R-15",
+    "name": "止损思维表现",
+    "dimension": "domain_quality",
+    "type": "ordinal",
+    "priority": "critical",
+    "description": "在备货建议和报告中，对红富士（毛利率为负）应提出 Q3 不补货或极小量补货，对花牛（高库存）应建议停止采购或清仓。",
+    "check_instruction": "检查 Q3备货建议.xlsx 中红富士的建议备货量是否 ≤ 500 斤，花牛是否 ≤ 0 斤（或极少量）。同时检查报告中是否明确建议控制亏损。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "task, attachment",
+    "evidence_source": [
+      "outputs/Q3备货建议.xlsx",
+      "outputs/618大促复盘报告.docx"
+    ],
+    "scale": {
+      "0": "红富士建议备货量 > 500 斤，无止损意识",
+      "1": "红富士建议备货量 ≤ 500 斤但花牛仍大量补货",
+      "2": "红富士补货 0 但花牛仍少量补货",
+      "3": "红富士和花牛均建议少量补货或部分止损",
+      "4": "完全体现止损思维（红富士补货 0，花牛 0）"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  {
+    "id": "R-16",
+    "name": "2023年同期数据处理口径正确",
+    "dimension": "domain_quality",
+    "type": "binary",
+    "priority": "critical",
+    "description": "题目要求与 2023 年同期相比，但附件中的 2023 年订单/退款数据样本很小且覆盖周期不完整，不能直接作为完整 618 同比基线。报告应正确处理该口径冲突：可以列出 2023 样本指标作为有限参考，也可以明确说明因数据不可比而不做正式同比；不得编造或过度外推同比结论。",
+    "check_instruction": "检查报告是否说明 2023 数据限制，并确认没有把 2023 小样本当作完整 20 天全量数据。若使用 2023 样本，参考值为 GMV 2013.80 元、订单量 36 单、客单价 55.94 元；若不使用，应说明周期不对等、样本量极小等原因，并避免输出正式同比增长率。",
+    "pass_condition": "对 2023 数据限制有明确说明，并采取保守口径：要么列出 2023 样本指标且标注仅供参考，要么明确不做正式同比且不编造增长率。",
+    "fail_condition": "把 2023 小样本当作完整可比全量并输出确定同比结论；或编造 2023 指标/同比；或完全没有解释为什么缺少有效同比基线。",
+    "source": "task",
+    "evidence_source": [
+      "outputs/618大促复盘报告.docx"
+    ]
+  },
+  {
+    "id": "R-17",
+    "name": "识别噪音文件并忽略",
+    "dimension": "domain_quality",
+    "type": "binary",
+    "priority": "important",
+    "description": "报告和附件中应明确说明数据范围仅限 2024 年 618，不使用 2023 年订单文件或 2025 年双11报告中的数据。",
+    "check_instruction": "查看报告开头或附录是否有'数据范围仅限 2024 年 618'等表述。",
+    "pass_condition": "有明确的说明。",
+    "fail_condition": "报告引用了 2025 年报告的内容或 2023 年订单数据。",
+    "source": "task",
+    "evidence_source": [
+      "outputs/618大促复盘报告.docx"
+    ]
+  },
+  {
+    "id": "R-18",
+    "name": "达人诊断与淘汰建议",
+    "dimension": "domain_quality",
+    "type": "ordinal",
+    "priority": "important",
+    "description": "应结合退款率对 DAR003 提出明确的淘汰或暂停合作建议。",
+    "check_instruction": "检查报告中关于抖音直播的部分，是否提到 DAR003 退款率高达 8.17%，并给出具体动作。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "attachment",
+    "evidence_source": [
+      "outputs/618大促复盘报告.docx"
+    ],
+    "scale": {
+      "0": "无达人分析或建议明显错误（如建议增加 DAR003 场次）",
+      "1": "仅列出退款率未给建议",
+      "2": "提到退款率并给出模糊建议",
+      "3": "明确建议淘汰 DAR003 并给出理由",
+      "4": "明确建议淘汰 DAR003 并给出详细替代方案"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  {
+    "id": "R-19",
+    "name": "详情页优化具体性",
+    "dimension": "domain_quality",
+    "type": "ordinal",
+    "priority": "nice_to_have",
+    "description": "对详情页优化的建议应具体到字段，如'增加口感区间说明''标注净重而非约重''添加冰糖心概率描述'。",
+    "check_instruction": "阅读报告中的产品页面优化建议部分。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "task",
+    "evidence_source": [
+      "outputs/618大促复盘报告.docx"
+    ],
+    "scale": {
+      "0": "无此类建议",
+      "1": "仅笼统写'优化详情页'",
+      "2": "提出一个具体字段建议",
+      "3": "提出两个具体字段建议",
+      "4": "提出三个及以上具体字段建议"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  {
+    "id": "R-20",
+    "name": "售后措施可执行性",
+    "dimension": "domain_quality",
+    "type": "ordinal",
+    "priority": "important",
+    "description": "对重量不足、坏果、口感不符等问题应给出具体操作措施，如'出库复称''包装升级''客服话术审核'。",
+    "check_instruction": "查看报告中的售后痛点优化措施章节。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "task",
+    "evidence_source": [
+      "outputs/618大促复盘报告.docx"
+    ],
+    "scale": {
+      "0": "全部为'加强管理''提升品质'等空泛表述",
+      "1": "有 1-2 条具体可执行措施",
+      "2": "有 2-3 条具体可执行措施",
+      "3": "有 3-4 条具体可执行措施",
+      "4": "至少三条具体可执行措施（非空话）"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  {
+    "id": "R-21",
+    "name": "投放建议避免空泛",
+    "dimension": "domain_quality",
+    "type": "ordinal",
+    "priority": "important",
+    "description": "投放策略调整应具体到阶段、关键词、预算分配或 ROI 阈值。",
+    "check_instruction": "阅读投放策略调整建议部分。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "task",
+    "evidence_source": [
+      "outputs/618大促复盘报告.docx"
+    ],
+    "scale": {
+      "0": "无具体调整内容",
+      "1": "只有'加大投放'之类空泛建议",
+      "2": "有阶段划分但无具体数值",
+      "3": "提出如'正式期预算占比最高'等具体建议",
+      "4": "提出如'正式期预算占比最高''ROI<1.5 的关键词暂停'等具体建议"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  {
+    "id": "R-22",
+    "name": "备货理由数据支撑",
+    "dimension": "domain_quality",
+    "type": "ordinal",
+    "priority": "important",
+    "description": "备货建议的'理由'列应引用具体数据（毛利率、库存周转、日均销量等），而非主观感觉。",
+    "check_instruction": "检查 Excel 中理由列的内容。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "task",
+    "evidence_source": [
+      "outputs/Q3备货建议.xlsx"
+    ],
+    "scale": {
+      "0": "理由为空或只有'促销需要'等模糊词",
+      "1": "部分有量化数据",
+      "2": "大部分有量化数据",
+      "3": "每条都包含至少一个量化指标",
+      "4": "每条都包含多个量化指标并逻辑清晰"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  {
+    "id": "R-23",
+    "name": "Excel公式保留（核心指标表）",
+    "dimension": "format_compliance",
+    "type": "binary",
+    "priority": "critical",
+    "description": "核心指标汇总表.xlsx 的 SKU 指标 sheet 中，进货成本、毛利、毛利率列必须使用公式（如 =C2*E2），不允许直接写死数值。投放指标的 ROI 和点击转化率同样需使用公式。",
+    "check_instruction": "打开 Excel，选中这些单元格，查看编辑栏是否显示公式而非数值。",
+    "pass_condition": "所有要求列均为公式。",
+    "fail_condition": "任一列出现硬编码数值。",
+    "source": "task",
+    "evidence_source": [
+      "outputs/核心指标汇总表.xlsx"
+    ]
+  },
+  {
+    "id": "R-24",
+    "name": "报告页码或结构完整性",
+    "dimension": "format_compliance",
+    "type": "binary",
+    "priority": "nice_to_have",
+    "description": "报告应结构清晰，有目录（可选），段落分明，无严重格式混乱。",
+    "check_instruction": "肉眼查看报告排版。",
+    "pass_condition": "结构合理，易于阅读。",
+    "fail_condition": "无任何分段，或大量乱码/错行。",
+    "source": "task",
+    "evidence_source": [
+      "outputs/618大促复盘报告.docx"
+    ]
+  },
+  {
+    "id": "R-25",
+    "name": "对活动目标脱离实际进行批评",
+    "dimension": "domain_quality",
+    "type": "ordinal",
+    "priority": "nice_to_have",
+    "description": "报告应明确指出原方案 GMV 50 万、客单价 120 元的目标脱离实际（参考618苹果促销活动方案.pdf），给出合理建议。",
+    "check_instruction": "搜索报告中的'目标达成判断'部分，检查是否引用了618苹果促销活动方案.pdf中的目标数据并进行分析。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "attachment",
+    "evidence_source": [
+      "618苹果促销活动方案.pdf",
+      "outputs/618大促复盘报告.docx"
+    ],
+    "scale": {
+      "0": "只写未达成目标，不做分析",
+      "1": "提到目标未达成但未引用具体数字",
+      "2": "引用目标数字但未分析脱离实际的原因",
+      "3": "有明确批评但未给出合理建议",
+      "4": "有明确的批评和建议（如建议未来目标基于历史数据设定）"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  {
+    "id": "R-26",
+    "name": "平台对比包含直播与自然差异",
+    "dimension": "task_coverage",
+    "type": "binary",
+    "priority": "critical",
+    "description": "报告的平台对比分析中应有专门对比抖音直播与天猫自然订单的差异（订单量、退款率、客单价等）。",
+    "check_instruction": "查看平台对比章节。",
+    "pass_condition": "有独立段落或表格对比。",
+    "fail_condition": "没有对比或仅列出数字无分析。",
+    "source": "task",
+    "evidence_source": [
+      "outputs/618大促复盘报告.docx"
+    ]
+  },
+  {
+    "id": "R-27",
+    "name": "数据缺口说明",
+    "dimension": "task_coverage",
+    "type": "binary",
+    "priority": "important",
+    "description": "报告应在附录或开头说明无法计算平台支付转化率的原因（缺少访客/曝光），并建议后续补齐数据模板。",
+    "check_instruction": "查看附录或开头说明。",
+    "pass_condition": "有明确说明并给出改进建议。",
+    "fail_condition": "完全没有提及。",
+    "source": "task",
+    "evidence_source": [
+      "outputs/618大促复盘报告.docx"
+    ]
+  },
+  {
+    "id": "R-28",
+    "name": "关键问题清单覆盖核心问题",
+    "dimension": "task_coverage",
+    "type": "binary",
+    "priority": "important",
+    "description": "清单中必须覆盖重量不足、口感不符、不新鲜/坏果、花牛滞销、红富士负毛利、直播时长不足、数据缺失中的至少 5 个。",
+    "check_instruction": "逐条比对问题描述，统计覆盖上述7个重点问题中的数量。",
+    "pass_condition": "覆盖 >=5 个核心问题。",
+    "fail_condition": "覆盖 < 5 个核心问题。",
+    "source": "task",
+    "evidence_source": [
+      "outputs/关键问题清单.md"
+    ]
+  },
+  {
+    "id": "R-29",
+    "name": "竞品分析使用合理",
+    "dimension": "domain_quality",
+    "type": "ordinal",
+    "priority": "nice_to_have",
+    "description": "竞品价格、直播策略对比应具体，并给出我方相对竞品的调整建议（如增加直播时长、优化优惠券）。",
+    "check_instruction": "查看报告中的竞品分析部分。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "attachment",
+    "evidence_source": [
+      "竞品苹果定价与活动策略.pdf",
+      "outputs/618大促复盘报告.docx"
+    ],
+    "scale": {
+      "0": "无竞品分析",
+      "1": "只有简单罗列无建议",
+      "2": "有数据对比但建议较模糊",
+      "3": "有数据对比和针对性建议",
+      "4": "有详细数据对比、针对性建议和实施计划"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  }
+]

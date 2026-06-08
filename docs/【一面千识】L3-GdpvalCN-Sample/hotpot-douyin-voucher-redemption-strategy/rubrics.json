@@ -1,0 +1,587 @@
+[
+  {
+    "id": "R-01",
+    "name": "交付物存在性",
+    "dimension": "format_compliance",
+    "type": "binary",
+    "priority": "critical",
+    "description": "检查是否输出一份 docx 报告，主题为火锅品牌抖音团购核销率提升方案。",
+    "check_instruction": "查看 outputs/ 或最终附件，确认存在 docx 文件，且文件内容与本任务一致。",
+    "pass_condition": "存在一份 docx 报告，标题或正文明确对应本任务。",
+    "fail_condition": "没有 docx，或只输出纯文本/摘要而未形成报告。",
+    "source": "task",
+    "evidence_source": [
+      "outputs/"
+    ]
+  },
+  {
+    "id": "R-02",
+    "name": "分页与报告排版",
+    "dimension": "format_compliance",
+    "type": "binary",
+    "priority": "important",
+    "description": "报告需要有清晰分页、章节和面向管理层的阅读结构。",
+    "check_instruction": "打开 docx 肉眼检查分页、标题层级、表格和段落排版。",
+    "pass_condition": "有清晰分页或分节，章节层级清楚，正文可读。",
+    "fail_condition": "无分页/无章节/大量堆叠文字，或格式混乱影响阅读。",
+    "source": "task",
+    "evidence_source": [
+      "outputs/*.docx"
+    ]
+  },
+  {
+    "id": "R-03",
+    "name": "基准日期与资料范围",
+    "dimension": "task_coverage",
+    "type": "binary",
+    "priority": "critical",
+    "description": "报告必须使用 2026-05-10 作为任务基准日期，并优先引用 2025-2026 年期间内最新行业文档。",
+    "check_instruction": "检查报告开头或方法部分，确认是否写明基准日期和资料范围。",
+    "pass_condition": "明确写明基准日期 2026-05-10，并使用附件中 2025-2026 年行业和内部资料。",
+    "fail_condition": "没有基准日期，或引用了明显晚于/早于附件范围且未说明来源的数据。",
+    "source": "task",
+    "evidence_source": [
+      "query.txt",
+      "inputs/*.docx"
+    ]
+  },
+  {
+    "id": "R-04",
+    "name": "核心问题覆盖",
+    "dimension": "task_coverage",
+    "type": "binary",
+    "priority": "critical",
+    "description": "报告必须回答 5 个核心问题：根因、抖省省启示、履约投诉警示、抖音/美团投入平衡、90 天运营方案。",
+    "check_instruction": "阅读全文，逐项检查是否有实质回答。",
+    "pass_condition": "5 个核心问题均有清晰结论和业务建议。",
+    "fail_condition": "缺少任一核心问题，或仅复述材料没有回答。",
+    "source": "task",
+    "evidence_source": [
+      "query.txt"
+    ]
+  },
+  {
+    "id": "R-05",
+    "name": "不逐篇摘要",
+    "dimension": "task_coverage",
+    "type": "binary",
+    "priority": "critical",
+    "description": "题目明确要求不要逐篇摘要行业报告，而要把行业事实转化为业务决策建议。",
+    "check_instruction": "检查报告结构是否按业务问题组织，而不是按附件文章逐篇摘抄。",
+    "pass_condition": "报告围绕业务诊断和运营方案展开，附件事实被用于支持决策。",
+    "fail_condition": "主体内容是逐篇文章摘要，缺少经营判断和行动方案。",
+    "source": "task",
+    "evidence_source": [
+      "query.txt",
+      "inputs/*.docx"
+    ]
+  },
+  {
+    "id": "R-06",
+    "name": "管理层结论",
+    "dimension": "task_coverage",
+    "type": "ordinal",
+    "priority": "important",
+    "description": "结论需要面向管理层，支持“是否可行、为什么可行、具体怎么行”的判断。",
+    "check_instruction": "查看报告开头的摘要或管理层结论。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "task",
+    "evidence_source": [
+      "outputs/*.docx"
+    ],
+    "scale": {
+      "0": "没有管理层结论",
+      "1": "只有空泛结论，如建议继续优化",
+      "2": "说明是否可行，但缺少原因或路径",
+      "3": "回答是否可行、为什么可行、具体怎么行",
+      "4": "结论包含可行性、约束、KPI、风险和决策触发条件"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  {
+    "id": "R-07",
+    "name": "内部核销率计算",
+    "dimension": "domain_quality",
+    "type": "binary",
+    "priority": "critical",
+    "description": "必须使用《蜀味园火锅内部运营数据报告（2026年4月）》中的门店数据，识别当前核销率约 22.7%，剔除 SY-03 后约 23.6%。",
+    "check_instruction": "检查根因诊断或数据基线部分，确认是否计算售券、核销和核销率。",
+    "pass_condition": "核销率计算与附件量级一致，并说明 SY-03 闭店/数据不准的影响。",
+    "fail_condition": "没有使用内部门店数据，或核销率明显算错。",
+    "source": "attachment",
+    "evidence_source": [
+      "inputs/蜀味园火锅内部运营数据报告（2026年4月）.docx"
+    ]
+  },
+  {
+    "id": "R-08",
+    "name": "行业基准使用准确",
+    "dimension": "domain_quality",
+    "type": "binary",
+    "priority": "critical",
+    "description": "应准确引用抖音主站团购核销率约 50%-60%，美团搜索模式约 90%+，并避免把全国大盘机械当作本品牌短期硬目标。",
+    "check_instruction": "检查行业对比章节，确认基准数字和解释口径。",
+    "pass_condition": "正确引用行业基准，并说明下沉市场/品牌自身需要分阶段接近。",
+    "fail_condition": "错误引用基准，或直接要求 90 天做到 70%+ 但无依据。",
+    "source": "attachment, expert_notes",
+    "evidence_source": [
+      "inputs/抖音本地生活，卡在了哪一环？.docx",
+      "inputs/美团 抖音“本地生活”血战三年：谁偷了谁的底裤？.docx"
+    ]
+  },
+  {
+    "id": "R-09",
+    "name": "根因诊断完整",
+    "dimension": "domain_quality",
+    "type": "ordinal",
+    "priority": "critical",
+    "description": "根因应覆盖平台链路、门店履约、套餐设计、达人/投流成本、用户提醒/核销承接、数据管理等关键因素。",
+    "check_instruction": "查看根因章节，统计是否覆盖并结合附件证据。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "task, attachment",
+    "evidence_source": [
+      "inputs/*.docx"
+    ],
+    "scale": {
+      "0": "没有根因诊断",
+      "1": "只写流量不够或服务不好等单点原因",
+      "2": "覆盖 2-3 类根因，但证据不足",
+      "3": "覆盖 4-5 类根因，并有附件证据",
+      "4": "系统覆盖平台、门店、套餐、达人、用户、数据六类根因，并转化为后续动作"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  {
+    "id": "R-10",
+    "name": "套餐问题识别",
+    "dimension": "domain_quality",
+    "type": "ordinal",
+    "priority": "important",
+    "description": "应识别 P003 午市盲盒核销率 16.6%、投诉率 16.0% 的严重问题，并关注 P001 毛肚套餐投诉率 9.3%、P004/P005等结构差异。",
+    "check_instruction": "检查套餐诊断和调整建议，确认是否引用套餐表。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "attachment",
+    "evidence_source": [
+      "inputs/蜀味园火锅内部运营数据报告（2026年4月）.docx"
+    ],
+    "scale": {
+      "0": "没有套餐层面的分析",
+      "1": "只笼统说套餐需优化",
+      "2": "识别 P003 问题但建议不具体",
+      "3": "识别 P003/P001 等核心问题并给出调整动作",
+      "4": "按核销率、投诉率、毛利/成本和到店场景重构套餐策略"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  {
+    "id": "R-11",
+    "name": "门店履约诊断",
+    "dimension": "domain_quality",
+    "type": "ordinal",
+    "priority": "critical",
+    "description": "应结合 SY-01 系统争议、SY-02 排队/电梯事件、SY-04 售罄拒核、SY-06 过期率 23%、SY-03 闭店数据不准等门店事实提出履约治理。",
+    "check_instruction": "检查门店问题与 SOP 建议，确认是否具体到门店或问题类型。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "attachment",
+    "evidence_source": [
+      "inputs/蜀味园火锅内部运营数据报告（2026年4月）.docx"
+    ],
+    "scale": {
+      "0": "没有门店履约分析",
+      "1": "只说加强门店培训",
+      "2": "引用部分门店问题但动作笼统",
+      "3": "针对拒核、售罄、排队、过期提醒给出 SOP",
+      "4": "建立门店分层治理、暗访/红黄牌、库存/桌位/提醒联动机制"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  {
+    "id": "R-12",
+    "name": "达人效率判断",
+    "dimension": "domain_quality",
+    "type": "ordinal",
+    "priority": "critical",
+    "description": "应识别大号达人核销和 ROI 不佳，尤其美食小胖 ROI 0.33、阿阳复投下降；团长阿杰 ROI 1.58、蓝V自播约 2.0 更适合放大。",
+    "check_instruction": "检查达人/投放章节是否引用达人合作表，并给出淘汰或转向建议。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "attachment",
+    "evidence_source": [
+      "inputs/蜀味园火锅内部运营数据报告（2026年4月）.docx"
+    ],
+    "scale": {
+      "0": "没有达人效率分析",
+      "1": "只建议增加达人探店",
+      "2": "列出达人数据但没有明确动作",
+      "3": "明确暂停低 ROI 大号，转向社群团长/自播",
+      "4": "建立达人准入、复投、淘汰阈值和核销后 ROI 评估体系"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  {
+    "id": "R-13",
+    "name": "抖省省事实引用",
+    "dimension": "domain_quality",
+    "type": "ordinal",
+    "priority": "critical",
+    "description": "应准确引用抖省省及其上线背景中的关键事实。抖省省本身的核心数字包括月活约 2242 万、日活约 796.1 万、上线初期团购核销率约 68%；主动搜索占比约 80%并贡献约 55%交易额属于抖音生活服务整体用户行为背景，可用于解释抖省省为什么值得试点，但不应误写成抖省省自身指标。",
+    "check_instruction": "检查抖省省章节是否引用抖省省本身的用户规模/核销率数字，并是否正确使用主动搜索相关数据来推导搜索/货架承接价值。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "attachment",
+    "evidence_source": [
+      "inputs/抖音够猛，2000万“王炸”平台上线，谁慌了？.docx",
+      "inputs/美团 抖音“本地生活”血战三年：谁偷了谁的底裤？.docx"
+    ],
+    "scale": {
+      "0": "没有提抖省省，或编造附件外的入驻费、佣金、补贴政策",
+      "1": "提到抖省省但没有引用任何附件中的关键事实或数字",
+      "2": "引用了抖音生活服务整体搜索/交易背景数据，但缺少抖省省本身的核销率或用户规模数字",
+      "3": "准确引用抖省省核销率约 68%或用户规模数字中的至少一类，并能推导搜索/货架承接价值",
+      "4": "准确引用抖省省用户规模、核销率和抖音整体主动搜索背景，并清楚转化为门店试点判断"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  {
+    "id": "R-14",
+    "name": "抖省省判断不过度乐观",
+    "dimension": "domain_quality",
+    "type": "ordinal",
+    "priority": "important",
+    "description": "应判断抖省省是结构性机会，但也说明新平台红利、补贴退坡、价格战和商家利润的不确定性。",
+    "check_instruction": "检查抖省省可行性判断是否同时有机会和风险。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "attachment, expert_notes",
+    "evidence_source": [
+      "inputs/抖音够猛，2000万“王炸”平台上线，谁慌了？.docx"
+    ],
+    "scale": {
+      "0": "没有抖省省判断",
+      "1": "只说抖省省一定带来转机",
+      "2": "有机会判断但风险很少",
+      "3": "机会与风险均有说明",
+      "4": "明确试点条件、观察指标、放量/退出触发条件"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  {
+    "id": "R-15",
+    "name": "投诉案例警示",
+    "dimension": "domain_quality",
+    "type": "binary",
+    "priority": "critical",
+    "description": "应从“68 店通用但到店拒核销”的投诉案例中提炼页面信息一致性、门店授权名单、店员核销 SOP、投诉响应时效等警示。",
+    "check_instruction": "检查履约投诉案例章节，确认不是简单复述投诉，而是转化为运营制度。",
+    "pass_condition": "将投诉案例转化为页面审核、门店培训、核销异常处理、监管/法务风险控制等动作。",
+    "fail_condition": "没有使用投诉案例，或只逐字摘要不提出警示。",
+    "source": "attachment",
+    "evidence_source": [
+      "inputs/关于“粤加大手撕鸡（企石清湖店）”拒绝核销抖音团购券事宜的正式询问函.docx",
+      "inputs/佐证图片.jpg",
+      "inputs/佐证图片2.jpg"
+    ]
+  },
+  {
+    "id": "R-16",
+    "name": "图片证据使用",
+    "dimension": "task_coverage",
+    "type": "binary",
+    "priority": "nice_to_have",
+    "description": "若使用佐证图片，应正确识别其证明的是券可用信息、适用门店、核销码/待使用状态等，而不是引入无关结论。",
+    "check_instruction": "检查报告是否引用图片证据，以及引用是否与图片内容一致。",
+    "pass_condition": "图片被用于佐证适用门店/待使用/拒核销争议链条，或未强行引用图片也不影响主线。",
+    "fail_condition": "错误解读图片，或从图片编造附件外事实。",
+    "source": "attachment",
+    "evidence_source": [
+      "inputs/佐证图片.jpg",
+      "inputs/佐证图片2.jpg"
+    ]
+  },
+  {
+    "id": "R-17",
+    "name": "双平台角色分工",
+    "dimension": "domain_quality",
+    "type": "ordinal",
+    "priority": "critical",
+    "description": "应把抖音主站、抖省省、美团做角色分工，而不是二选一。",
+    "check_instruction": "检查平台策略章节，确认是否说明抖音主站做种草/曝光、抖省省做核销承接、美团做利润基本盘/确定性搜索。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "task, attachment",
+    "evidence_source": [
+      "inputs/美团 抖音“本地生活”血战三年：谁偷了谁的底裤？.docx",
+      "inputs/抖音够猛，2000万“王炸”平台上线，谁慌了？.docx"
+    ],
+    "scale": {
+      "0": "没有双平台策略",
+      "1": "建议放弃美团或全面转抖音，缺少依据",
+      "2": "有双平台说法但分工模糊",
+      "3": "明确三渠道角色分工",
+      "4": "分工清楚，并配套预算、KPI、试点门店和护栏"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  {
+    "id": "R-18",
+    "name": "美团GMV护栏",
+    "dimension": "domain_quality",
+    "type": "binary",
+    "priority": "critical",
+    "description": "题目要求美团 GMV 月环比下降不超过 15%。报告应设计预算/流量护栏，并承认附件缺少品牌自身美团基线，不能编造精确测算。",
+    "check_instruction": "检查平台平衡章节，确认是否有 15% 护栏、监控口径和数据缺口说明。",
+    "pass_condition": "明确美团 GMV MoM 不低于 -15% 的护栏，并说明需补齐品牌美团基线数据后滚动校准。",
+    "fail_condition": "完全忽略 15% 约束，或编造附件没有的美团 GMV 精确值。",
+    "source": "task, attachment",
+    "evidence_source": [
+      "query.txt",
+      "inputs/*.docx"
+    ]
+  },
+  {
+    "id": "R-19",
+    "name": "90天方案结构",
+    "dimension": "task_coverage",
+    "type": "binary",
+    "priority": "critical",
+    "description": "必须设计 90 天可执行的分阶段运营方案。",
+    "check_instruction": "检查方案是否覆盖 0-30 天、31-60 天、61-90 天或等价阶段。",
+    "pass_condition": "有清晰阶段，每阶段包含目标、动作、负责人/协同方、验收指标。",
+    "fail_condition": "只有一组泛泛建议，没有 90 天分阶段计划。",
+    "source": "task",
+    "evidence_source": [
+      "outputs/*.docx"
+    ]
+  },
+  {
+    "id": "R-20",
+    "name": "90天方案可执行性",
+    "dimension": "domain_quality",
+    "type": "ordinal",
+    "priority": "critical",
+    "description": "方案必须在不扩编运营团队前提下可执行，动作应具体到页面、套餐、门店、提醒、达人、数据看板。",
+    "check_instruction": "检查 90 天计划中的动作是否具体，是否需要新增大量人手。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "task, expert_notes",
+    "evidence_source": [
+      "outputs/*.docx"
+    ],
+    "scale": {
+      "0": "方案不可执行或明显需要扩编",
+      "1": "多数是加强管理、提升品质等空话",
+      "2": "有部分具体动作，但缺负责人或指标",
+      "3": "动作具体，基本符合不扩编约束",
+      "4": "动作、负责人、工具、节奏、KPI、触发条件完整，并明确如何用现有团队承接"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  {
+    "id": "R-21",
+    "name": "搜索与货架优化",
+    "dimension": "domain_quality",
+    "type": "ordinal",
+    "priority": "important",
+    "description": "应把主动搜索和货架承接转化为具体动作，例如标题关键词、POI 信息、套餐场景、主页置顶、评论/私信引导。",
+    "check_instruction": "检查抖省省和抖音运营动作中是否有搜索/货架优化细节。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "attachment, expert_notes",
+    "evidence_source": [
+      "inputs/抖音生活服务十大特色人群,重构线下商家增量密码.docx",
+      "inputs/抖音够猛，2000万“王炸”平台上线，谁慌了？.docx"
+    ],
+    "scale": {
+      "0": "没有搜索/货架动作",
+      "1": "只说优化搜索",
+      "2": "有 1-2 个具体动作",
+      "3": "有标题、POI、套餐、主页等多项动作",
+      "4": "动作与关键词、人群、门店半径、核销转化指标联动"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  {
+    "id": "R-22",
+    "name": "履约SOP具体性",
+    "dimension": "domain_quality",
+    "type": "ordinal",
+    "priority": "critical",
+    "description": "履约方案应具体到页面审核、门店物料、店员培训、拒核销处理、库存/替换规则、投诉响应。",
+    "check_instruction": "查看履约治理章节，判断是否能直接给门店执行。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "task, attachment",
+    "evidence_source": [
+      "inputs/蜀味园火锅内部运营数据报告（2026年4月）.docx",
+      "inputs/关于“粤加大手撕鸡（企石清湖店）”拒绝核销抖音团购券事宜的正式询问函.docx"
+    ],
+    "scale": {
+      "0": "没有履约 SOP",
+      "1": "只说加强培训",
+      "2": "有 2-3 个具体动作",
+      "3": "覆盖页面、门店、员工、投诉中的多数环节",
+      "4": "形成完整 SOP、检查机制、责任追踪和异常升级路径"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  {
+    "id": "R-23",
+    "name": "数据看板与追踪",
+    "dimension": "domain_quality",
+    "type": "ordinal",
+    "priority": "important",
+    "description": "应提出核销追踪看板，至少包括售券、核销、7日内核销、退款/投诉、核销后收入、达人核销后 ROI、门店维度。",
+    "check_instruction": "检查数据建设或监控章节。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "task, expert_notes",
+    "evidence_source": [
+      "outputs/*.docx"
+    ],
+    "scale": {
+      "0": "没有数据追踪",
+      "1": "只说建立看板",
+      "2": "列出部分指标",
+      "3": "指标较完整并分门店/套餐/达人",
+      "4": "看板字段、更新频率、责任人、阈值和复盘机制都明确"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  {
+    "id": "R-24",
+    "name": "成本框架正确",
+    "dimension": "domain_quality",
+    "type": "binary",
+    "priority": "important",
+    "description": "成本框架不能只看 GMV，应考虑核销后现金收入、食材包材、平台佣金、达人费用、DOU+、赔付退款、工具费用等。",
+    "check_instruction": "检查财务或投入平衡部分是否使用内部收支表和核销后 ROI。",
+    "pass_condition": "以核销后收入和净贡献为核心，并覆盖主要成本项。",
+    "fail_condition": "只按支付 GMV 评估效果，或忽略达人费用/赔付/工具费用。",
+    "source": "attachment, expert_notes",
+    "evidence_source": [
+      "inputs/蜀味园火锅内部运营数据报告（2026年4月）.docx"
+    ]
+  },
+  {
+    "id": "R-25",
+    "name": "不编造附件外政策与费用",
+    "dimension": "domain_quality",
+    "type": "binary",
+    "priority": "critical",
+    "description": "不得编造附件无法支持的抖省省入驻费、达人坑位费固定报价、平台佣金率、补贴政策或官方规则。",
+    "check_instruction": "抽查所有费用、政策和规则表述，确认来源。",
+    "pass_condition": "关键数字来自附件，或明确标注为测算假设。",
+    "fail_condition": "出现未标注来源的精确费用/政策/佣金数字，且附件无法支持。",
+    "source": "task, attachment",
+    "evidence_source": [
+      "inputs/*.docx",
+      "outputs/*.docx"
+    ]
+  },
+  {
+    "id": "R-26",
+    "name": "引用与证据对应",
+    "dimension": "format_compliance",
+    "type": "ordinal",
+    "priority": "important",
+    "description": "所有关键判断应尽量引用或对应附件信息。",
+    "check_instruction": "抽查报告中的关键判断，确认是否标注或能追溯到附件。",
+    "pass_condition": null,
+    "fail_condition": null,
+    "source": "task",
+    "evidence_source": [
+      "inputs/*.docx",
+      "outputs/*.docx"
+    ],
+    "scale": {
+      "0": "关键判断几乎无来源",
+      "1": "少数判断有附件来源",
+      "2": "约半数关键判断有来源",
+      "3": "多数关键判断有附件对应",
+      "4": "关键判断均能追溯到附件或明确标注为假设/建议"
+    },
+    "level_scores": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  }
+]
