@@ -1,0 +1,10 @@
+{
+  "app": {
+    "version": "2.0",
+    "debug": true
+  },
+  "db": {
+    "host": "prod-db.example.com"
+  },
+  "features": ["metrics", "tracing"]
+}
