@@ -6,8 +6,5 @@ __pycache__/
 dist/
 build/
 worktrees/
-
-# Large data files (regenerate with scripts)
 data/swebench/transitions.jsonl
-data/swebench/semantic/
 *.npy

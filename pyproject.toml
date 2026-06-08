@@ -1,7 +1,7 @@
 [project]
 name = "ariadne"
-version = "0.2.0"
-description = "Path Value Model for agent execution trajectory evaluation"
+version = "0.3.0"
+description = "Agent trajectory quality evaluation system: ORM + PRM + noise-aware scoring"
 requires-python = ">=3.10"
 dependencies = [
     "lightgbm>=4.0",
@@ -13,8 +13,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-embedding = ["sentence-transformers>=4.0"]
-dev = ["pytest", "matplotlib", "seaborn"]
+dev = ["pytest", "matplotlib"]
 
 [build-system]
 requires = ["setuptools>=68"]
