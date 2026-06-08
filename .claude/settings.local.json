@@ -29,7 +29,13 @@
       "Bash(rm -f src/recorder.py src/validators.py src/agent_loop/action_selector.py)",
       "Bash(rm -rf src/agent_loop)",
       "Bash(rm -f src/datasets.py src/state_encoder.py)",
-      "Bash(rm:*)"
+      "Bash(rm:*)",
+      "Bash(curl -s http://192.168.77.20:8999/v1/models)",
+      "Bash(curl:*)",
+      "Bash(pkill -f llm_step_scorer)",
+      "Bash(tasklist)",
+      "Bash(taskkill //PID 57644 //F)",
+      "Bash(taskkill //PID 57392 //F)"
     ]
   }
 }
