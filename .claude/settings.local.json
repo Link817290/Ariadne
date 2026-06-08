@@ -28,7 +28,8 @@
       "Bash(rm -f scripts/generate_trajectories.py scripts/eval_online_ab.py scripts/real_recorder.py scripts/annotate_rewards.py scripts/run_isolated.py scripts/build_dataset.py)",
       "Bash(rm -f src/recorder.py src/validators.py src/agent_loop/action_selector.py)",
       "Bash(rm -rf src/agent_loop)",
-      "Bash(rm -f src/datasets.py src/state_encoder.py)"
+      "Bash(rm -f src/datasets.py src/state_encoder.py)",
+      "Bash(rm:*)"
     ]
   }
 }
