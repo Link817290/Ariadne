@@ -1,0 +1,6 @@
+[2024-09-18 00:00:01] cron: Starting nightly cleanup
+[2024-09-18 00:00:45] cron: Removed 1432 expired sessions
+[2024-09-18 00:01:12] cron: Archived 89 old records
+[2024-09-18 00:01:30] cron: Cleanup complete, freed 2.3GB
+[2024-09-18 06:00:00] backup: Starting daily backup
+[2024-09-18 06:15:22] backup: Backup complete, size: 4.7GB

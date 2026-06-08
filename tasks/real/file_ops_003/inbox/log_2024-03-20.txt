@@ -1,0 +1,6 @@
+2024-03-20 08:15:22 INFO  Server started on port 8080
+2024-03-20 08:15:23 INFO  Database connection established
+2024-03-20 08:16:01 WARN  Slow query detected: 2.3s on users table
+2024-03-20 09:22:44 ERROR Connection timeout to cache server
+2024-03-20 09:23:01 INFO  Cache connection re-established
+2024-03-20 10:45:33 INFO  Scheduled job completed: daily_report

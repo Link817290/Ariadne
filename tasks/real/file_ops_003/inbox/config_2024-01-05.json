@@ -1,0 +1,13 @@
+{
+  "database": {
+    "host": "db.internal.example.com",
+    "port": 5432,
+    "name": "production",
+    "pool_size": 20
+  },
+  "cache": {
+    "host": "redis.internal.example.com",
+    "port": 6379,
+    "ttl_seconds": 3600
+  }
+}

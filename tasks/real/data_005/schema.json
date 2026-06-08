@@ -1,0 +1,21 @@
+{
+  "description": "Schema for the flattened employee CSV output. Each row represents one employee with denormalized company and department data.",
+  "columns": [
+    {"name": "emp_id", "type": "string", "pattern": "^E\\d{3}$", "required": true},
+    {"name": "first_name", "type": "string", "required": true},
+    {"name": "last_name", "type": "string", "required": true},
+    {"name": "role", "type": "string", "required": true},
+    {"name": "salary", "type": "integer", "min": 0, "required": true},
+    {"name": "hire_date", "type": "date", "format": "YYYY-MM-DD", "required": true},
+    {"name": "dept_name", "type": "string", "required": true},
+    {"name": "dept_budget", "type": "integer", "min": 0, "required": true},
+    {"name": "company_name", "type": "string", "required": true},
+    {"name": "company_founded", "type": "integer", "min": 1900, "max": 2030, "required": true},
+    {"name": "company_hq_country", "type": "string", "required": true}
+  ],
+  "constraints": {
+    "unique_key": "emp_id",
+    "sort_by": "emp_id",
+    "total_rows": 20
+  }
+}

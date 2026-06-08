@@ -1,0 +1,5 @@
+2024-07-11 14:00:01 INFO  Deployment started: v2.4.1
+2024-07-11 14:00:15 INFO  Health check passed
+2024-07-11 14:00:22 INFO  Traffic shifted to new version
+2024-07-11 14:05:33 WARN  Memory usage at 78%
+2024-07-11 14:30:00 INFO  Deployment complete

@@ -1,0 +1,5 @@
+metric,value,target,status
+uptime,99.97,99.9,pass
+latency_ms,45,50,pass
+error_rate,0.03,0.05,pass
+throughput,1250,1000,pass

@@ -1,0 +1,2 @@
+Archive notes - this has the same name as level1/notes.txt.
+Should be renamed during flattening.

@@ -1,0 +1,30 @@
+feat: add user dashboard with real-time metrics display
+fix: resolve null pointer exception in UserService.getProfile
+docs: update API documentation for v2 endpoints
+refactor: extract database connection logic into ConnectionPool class
+feat: implement dark mode toggle in settings page
+fix: correct timezone handling in scheduled reports
+breaking: remove deprecated /api/v1/users endpoint
+feat: add bulk export functionality for CSV and JSON formats
+fix: prevent duplicate webhook deliveries on retry
+docs: add troubleshooting guide for common deployment issues
+refactor: simplify error handling middleware chain
+feat: implement role-based access control for admin panel
+breaking: change authentication token format from JWT to Paseto
+fix: fix memory leak in long-running WebSocket connections
+docs: document new environment variables for cache configuration
+feat: add email notification preferences per user
+refactor: migrate legacy callback patterns to async/await
+fix: handle edge case where order total is zero
+feat: implement search autocomplete with debouncing
+docs: create onboarding guide for new developers
+breaking: rename database columns from camelCase to snake_case
+feat: add audit logging for all admin actions
+fix: resolve race condition in concurrent session management
+refactor: consolidate duplicate validation logic into shared module
+feat: implement two-factor authentication via TOTP
+fix: fix incorrect pagination count on filtered queries
+docs: add architecture decision records for Q1
+refactor: replace custom HTTP client with standard library
+fix: correct currency formatting for non-USD locales
+feat: add webhook management UI with test delivery feature

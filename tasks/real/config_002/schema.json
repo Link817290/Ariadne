@@ -1,0 +1,95 @@
+{
+  "database.conf": {
+    "connection": {
+      "host": {"type": "string", "required": true},
+      "port": {"type": "integer", "required": true, "valid_values": [5432, 5433]},
+      "engine": {"type": "string", "required": true, "valid_values": ["postgresql", "mysql"]},
+      "name": {"type": "string", "required": true},
+      "ssl": {"type": "boolean", "required": true},
+      "charset": {"type": "string", "required": true, "default": "utf8"}
+    },
+    "pool": {
+      "min_size": {"type": "integer", "required": true},
+      "max_size": {"type": "integer", "required": true},
+      "timeout": {"type": "integer", "required": true}
+    },
+    "backup": {
+      "enabled": {"type": "boolean", "required": true},
+      "schedule": {"type": "string", "required": true, "valid_values": ["hourly", "daily", "weekly"]},
+      "retention_days": {"type": "integer", "required": true}
+    }
+  },
+  "app.conf": {
+    "general": {
+      "name": {"type": "string", "required": true},
+      "version": {"type": "string", "required": true},
+      "environment": {"type": "string", "required": true, "valid_values": ["development", "staging", "production"]},
+      "debug": {"type": "boolean", "required": true}
+    },
+    "database": {
+      "connection_string": {
+        "type": "string",
+        "required": true,
+        "description": "Must match database.conf values: postgresql://{host}:{port}/{name}"
+      },
+      "max_retries": {"type": "integer", "required": true}
+    },
+    "server": {
+      "host": {"type": "string", "required": true},
+      "port": {"type": "integer", "required": true, "valid_values": [8080, 8443]},
+      "workers": {"type": "integer", "required": true},
+      "request_timeout": {"type": "integer", "required": true}
+    },
+    "logging": {
+      "level": {"type": "string", "required": true, "valid_values": ["debug", "info", "warning", "error"]},
+      "format": {"type": "string", "required": true, "valid_values": ["json", "text"]},
+      "output": {"type": "string", "required": true}
+    },
+    "features": {
+      "dark_mode": {"type": "boolean", "required": true},
+      "beta_features": {"type": "boolean", "required": true}
+    }
+  },
+  "deploy.conf": {
+    "target": {
+      "environment": {"type": "string", "required": true, "valid_values": ["development", "staging", "production"]},
+      "region": {"type": "string", "required": true},
+      "cluster": {"type": "string", "required": true}
+    },
+    "docker": {
+      "registry": {"type": "string", "required": true},
+      "image": {"type": "string", "required": true},
+      "tag": {"type": "string", "required": true}
+    },
+    "paths": {
+      "app_root": {"type": "string", "required": true, "valid_pattern": "^/opt/myapp$"},
+      "config_dir": {"type": "string", "required": true, "valid_pattern": "^/etc/myapp/conf$"},
+      "log_dir": {"type": "string", "required": true, "valid_pattern": "^/var/log/myapp$"},
+      "data_dir": {"type": "string", "required": true, "valid_pattern": "^/opt/myapp/data$"}
+    },
+    "health_check": {
+      "endpoint": {"type": "string", "required": true, "valid_values": ["/health", "/healthz"]},
+      "interval_seconds": {"type": "integer", "required": true},
+      "timeout_seconds": {"type": "integer", "required": true},
+      "unhealthy_threshold": {"type": "integer", "required": true}
+    },
+    "rollback": {
+      "enabled": {"type": "boolean", "required": true},
+      "keep_versions": {"type": "integer", "required": true}
+    }
+  },
+  "_errors_summary": {
+    "description": "There are exactly 8 errors across the 3 config files",
+    "errors": [
+      "database.conf: port is 54321, should be 5432 (valid_values)",
+      "database.conf: missing required field 'charset' in [connection]",
+      "app.conf: 'enviroment' is misspelled, should be 'environment'",
+      "app.conf: connection_string uses wrong port 54321, should use 5432 to match corrected database.conf",
+      "deploy.conf: 'stagging' is misspelled, should be 'staging'",
+      "deploy.conf: log_dir is '/var/logs/myapp', should be '/var/log/myapp' (valid_pattern)",
+      "deploy.conf: environment says 'staging' but cluster says 'production-cluster' - mismatch",
+      "app.conf: environment says 'production' but deploy.conf target environment should match"
+    ],
+    "note": "Error 7 and 8 are a cross-file consistency issue: deploy.conf environment should be 'production' to match app.conf, OR the cluster name should be 'staging-cluster' to match deploy.conf environment. The correct fix is: deploy.conf environment = production (matching app.conf) and cluster stays as production-cluster."
+  }
+}

@@ -108,6 +108,14 @@ class StepRecord:
     observation: Observation
     final_success: Optional[bool] = None
     timestamp: float = field(default_factory=time.time)
+    # ReAct-style reasoning (AgentPRM/ADP inspired)
+    reasoning: str = ""
+    # Step-level reward: +1.0 (good), 0.0 (neutral), -1.0 (bad)
+    step_reward: float = 0.0
+    # Raw input context the agent saw before acting
+    input_context: str = ""
+    # Raw tool output (truncated)
+    output_raw: str = ""
 
     def to_dict(self) -> dict:
         d = asdict(self)
@@ -131,6 +139,14 @@ class FinalResult:
     total_failed_tool_calls: int = 0
     failure_source: str = "natural"
     timestamp: float = field(default_factory=time.time)
+    # Execution strategy (methodical/aggressive/minimal/time_pressure)
+    strategy: str = ""
+    # Constraint profile (full/no_validator/limited_tools/wrong_hints/time_pressure)
+    constraint_profile: str = "full"
+    # SWE-bench style: did test suite pass
+    test_suite_passed: bool = False
+    # Failure category (wrong_fix/incomplete/broke_other/timeout/null)
+    failure_category: str = ""
 
     def to_dict(self) -> dict:
         d = asdict(self)

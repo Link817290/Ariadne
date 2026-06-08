@@ -1,0 +1,5 @@
+Meeting with team leads:
+1. Prioritize security audit
+2. Hire two more backend devs
+3. Move standup to 10am
+4. Review OKRs next Friday

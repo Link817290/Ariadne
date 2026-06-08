@@ -1,0 +1,46 @@
+{
+  "app": {
+    "name": "Ariadne Platform",
+    "version": "2.4.2",
+    "debug": true,
+    "max_retries": 3
+  },
+  "database": {
+    "host": "db-prod-02.internal",
+    "port": 5432,
+    "name": "ariadne_main",
+    "pool_size": 15,
+    "ssl": true,
+    "timeout_ms": 8000,
+    "connection_string": "postgresql://db-prod-02.internal:5432/ariadne_main"
+  },
+  "cache": {
+    "enabled": true,
+    "backend": "memcached",
+    "ttl_seconds": 3600,
+    "max_entries": 25000
+  },
+  "logging": {
+    "level": "WARN",
+    "format": "text",
+    "outputs": ["stdout"],
+    "file_path": "/var/log/ariadne/app.log",
+    "rotation": "weekly"
+  },
+  "features": {
+    "dark_mode": false,
+    "beta_features": false,
+    "export_csv": true,
+    "notifications": {
+      "email": false,
+      "slack": false,
+      "webhook_url": null
+    },
+    "audit_log": true
+  },
+  "rate_limiting": {
+    "enabled": false,
+    "requests_per_minute": 200,
+    "burst_size": 50
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "app_name": "DataPipeline",
+  "version": "2.4.0",
+  "debug": false,
+  "log_level": "INFO",
+  "max_workers": 4,
+  "batch_size": 1000,
+  "output_format": "json"
+}

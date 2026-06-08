@@ -195,6 +195,11 @@ def convert_report(report: dict) -> list[dict]:
             },
             "final_success": None,
             "event_type": "step",
+            # New fields (ReAct/AgentPRM inspired)
+            "reasoning": step.get("reasoning", ""),
+            "step_reward": step.get("step_reward", 0.0),
+            "input_context": step.get("input_context", ""),
+            "output_raw": step.get("output_raw", ""),
         }
         records.append(record)
 
@@ -210,7 +215,12 @@ def convert_report(report: dict) -> list[dict]:
         "total_cost": sum(ACTION_COSTS.get(normalize_action_type(s.get("action_type", "")), 0.05) for s in steps),
         "total_steps": len(steps),
         "total_failed_tool_calls": sum(1 for s in steps if s.get("status") != "success"),
-        "failure_source": "natural",
+        "failure_source": report.get("failure_source", "natural"),
+        # New fields
+        "strategy": report.get("strategy", ""),
+        "constraint_profile": report.get("constraint_profile", "full"),
+        "test_suite_passed": report.get("success", False),
+        "failure_category": report.get("failure_category", ""),
     })
 
     return records

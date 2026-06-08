@@ -1,0 +1,9 @@
+{
+  "users": [
+    {"id": 1, "name": "Alice Chen", "role": "admin", "active": true},
+    {"id": 2, "name": "Bob Martinez", "role": "editor", "active": true},
+    {"id": 3, "name": "Carol White", "role": "viewer", "active": false},
+    {"id": 4, "name": "David Kim", "role": "editor", "active": true}
+  ],
+  "exported_at": "2024-05-10T14:30:00Z"
+}

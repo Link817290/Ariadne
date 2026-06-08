@@ -1,0 +1,16 @@
+order_id,user_id,product,amount
+5001,101,Widget Pro,249.99
+5002,101,Cable Kit,19.99
+5003,102,Widget Pro,249.99
+5004,103,Sensor Pack,89.50
+5005,103,Widget Pro,249.99
+5006,103,Cable Kit,19.99
+5007,104,Sensor Pack,89.50
+5008,105,Widget Pro,249.99
+5009,105,Cable Kit,19.99
+5010,106,Sensor Pack,89.50
+5011,106,Widget Pro,249.99
+5012,107,Cable Kit,19.99
+5013,108,Sensor Pack,89.50
+5014,108,Widget Pro,249.99
+5015,110,Cable Kit,19.99

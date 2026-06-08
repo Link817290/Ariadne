@@ -1,0 +1,46 @@
+{
+  "app": {
+    "name": "Ariadne Platform",
+    "version": "2.5.0",
+    "debug": false,
+    "max_retries": 5,
+    "environment": "staging"
+  },
+  "database": {
+    "host": "db-prod-01.internal",
+    "port": 5432,
+    "name": "ariadne_main",
+    "pool_size": 20,
+    "ssl": true,
+    "timeout_ms": 5000,
+    "read_replica": "db-replica-01.internal"
+  },
+  "cache": {
+    "enabled": true,
+    "backend": "redis",
+    "ttl_seconds": 7200,
+    "max_entries": 10000
+  },
+  "logging": {
+    "level": "DEBUG",
+    "format": "json",
+    "outputs": ["stdout", "file"],
+    "file_path": "/var/log/ariadne/app.log",
+    "rotation": "daily"
+  },
+  "features": {
+    "dark_mode": true,
+    "beta_features": true,
+    "export_csv": true,
+    "notifications": {
+      "email": true,
+      "slack": true,
+      "webhook_url": "https://hooks.example.com/ariadne"
+    }
+  },
+  "rate_limiting": {
+    "enabled": true,
+    "requests_per_minute": 100,
+    "burst_size": 20
+  }
+}
